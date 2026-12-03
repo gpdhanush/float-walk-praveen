@@ -53,6 +53,14 @@ export class CustomerRepository implements ICustomerRepository {
     return mapRow<Customer>(rows[0]);
   }
 
+  async restore(id: string): Promise<Customer | null> {
+    await pool.execute(
+      'UPDATE customers SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL',
+      [id]
+    );
+    return this.findById(id);
+  }
+
   async findMany(filter: FindCustomersFilter): Promise<{ customers: Customer[]; total: number }> {
     const limit = Math.min(filter.limit ?? 10, 100);
     const offset = filter.offset ?? 0;

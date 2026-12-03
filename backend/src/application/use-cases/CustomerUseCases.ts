@@ -21,6 +21,10 @@ export class CustomerUseCases {
   }): Promise<Customer> {
     const existing = await this.customerRepo.findByMobile(data.mobile);
     if (existing) {
+      if (existing.deletedAt) {
+        const restored = await this.customerRepo.restore(existing.id);
+        if (restored) return restored;
+      }
       throw new AppError(ErrorCodes.CONFLICT, 'Customer with this mobile already exists', 409);
     }
     return this.customerRepo.create({

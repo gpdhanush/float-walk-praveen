@@ -83,6 +83,7 @@ interface DataState {
   // Actions
   fetchData: () => Promise<void>;
   fetchCustomers: () => Promise<void>;
+  findCustomerByMobile: (mobile: string) => Promise<Customer | null>;
   fetchInvoices: () => Promise<void>;
 
   // Customers
@@ -126,18 +127,15 @@ export const useDataStore = create<DataState>((set, get) => ({
     
     try {
       // Add 5-second delay to simulate slow network and see loader
-      const [customersRes, invoicesRes, expensesRes, productsRes] = await Promise.all([
-        api.get('/customers?limit=100').then(async (res) => {
-          // await new Promise(resolve => setTimeout(resolve, 5000)); // 5 second delay
-          return res;
-        }),
+      const [, invoicesRes, expensesRes, productsRes] = await Promise.all([
+        get().fetchCustomers(),
         api.get('/invoices?limit=100'),
         api.get('/expenses?limit=100'),
         api.get('/products?limit=200'),
       ]);
       
       console.log('✅ Data fetched successfully', {
-        customers: customersRes.data?.length || 0,
+        customers: get().customers.length,
         invoices: invoicesRes.data?.length || 0,
         expenses: expensesRes.data?.length || 0,
         products: productsRes.data?.length || 0,
@@ -152,16 +150,8 @@ export const useDataStore = create<DataState>((set, get) => ({
         deleted_at: (e.deleted_at ?? e.deletedAt ?? null) as string | null,
         created_at: String(e.created_at ?? e.createdAt ?? ''),
       });
-      const normalizeCustomer = (
-        customer: Customer & { createdAt?: string | Date; deletedAt?: string | null }
-      ): Customer => ({
-        ...customer,
-        created_at: String(customer.created_at ?? customer.createdAt ?? ''),
-        deleted_at: customer.deleted_at ?? customer.deletedAt ?? null,
-      });
 
       set({ 
-        customers: (customersRes.data || []).map(normalizeCustomer),
         invoices: invoicesRes.data || [],
         expenses: (expensesRes.data || []).map(normalizeExpense),
         products: productsRes.data || [],
@@ -190,19 +180,40 @@ export const useDataStore = create<DataState>((set, get) => ({
   },
 
   fetchCustomers: async () => {
-    const response = await api.get('/customers?limit=100');
-    const customers = Array.isArray(response?.data)
-      ? response.data
-      : Array.isArray(response)
-        ? response
-        : null;
+    const pageSize = 100;
+    const allCustomers: Customer[] = [];
+    let offset = 0;
+    let total = 0;
 
-    if (!customers) {
-      throw new Error('Customer list response was invalid');
-    }
+    do {
+      const response = await api.get(`/customers?limit=${pageSize}&offset=${offset}`);
+      const page = Array.isArray(response?.data)
+        ? response.data
+        : Array.isArray(response)
+          ? response
+          : null;
+
+      if (!page) {
+        throw new Error('Customer list response was invalid');
+      }
+
+      allCustomers.push(...page);
+      if (page.length === 0) break;
+
+      const reportedTotal = Array.isArray(response) ? undefined : response?.meta?.total;
+      if (reportedTotal === undefined) break;
+
+      const responseTotal = Number(reportedTotal);
+      if (!Number.isFinite(responseTotal) || responseTotal < 0) {
+        throw new Error('Customer list response did not include a valid total');
+      }
+
+      offset += page.length;
+      total = responseTotal;
+    } while (offset < total);
 
     set({
-      customers: customers
+      customers: allCustomers
         .map((customer: Customer & { createdAt?: string | Date; deletedAt?: string | null }) => ({
           ...customer,
           id: String(customer.id),
@@ -211,6 +222,41 @@ export const useDataStore = create<DataState>((set, get) => ({
         }))
         .filter((customer: Customer) => !customer.deleted_at),
     });
+  },
+
+  findCustomerByMobile: async (mobile) => {
+    const response = await api.get(
+      `/customers?search=${encodeURIComponent(mobile)}&limit=100`,
+    );
+    const customers = Array.isArray(response?.data)
+      ? response.data
+      : Array.isArray(response)
+        ? response
+        : null;
+
+    if (!customers) {
+      throw new Error('Customer search response was invalid');
+    }
+
+    const match = customers.find(
+      (customer: Customer & { createdAt?: string | Date; deletedAt?: string | null }) =>
+        String(customer.mobile).trim() === mobile && !customer.deleted_at,
+    );
+    if (!match) return null;
+
+    const customer: Customer = {
+      ...match,
+      id: String(match.id),
+      created_at: String(match.created_at ?? match.createdAt ?? ''),
+      deleted_at: match.deleted_at ?? match.deletedAt ?? null,
+    };
+    set((state) => ({
+      customers: [
+        customer,
+        ...state.customers.filter((existing) => existing.id !== customer.id),
+      ],
+    }));
+    return customer;
   },
 
   addCustomer: async (c, excludeId?: string) => {
@@ -345,8 +391,12 @@ export const useDataStore = create<DataState>((set, get) => ({
     console.log('[dataStore] updateInvoice called for ID:', id);
     console.log('[dataStore] Update data items:', inv.items?.length || 0);
     console.log('[dataStore] Items:', inv.items?.map(i => ({ name: i.productName, qty: i.quantity })));
-    
-    await api.put(`/invoices/${id}`, inv);
+
+    const { status, ...invoiceData } = inv;
+    await api.put(`/invoices/${id}`, invoiceData);
+    if (status !== undefined) {
+      await api.patch(`/invoices/${id}/status`, { status });
+    }
     
     console.log('[dataStore] Invoice updated successfully');
     

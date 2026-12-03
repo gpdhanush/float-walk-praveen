@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Trash2, ArrowLeft } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/sonner';
 import { PageTitle } from '@/components/shared/PageTitle';
 import { format } from 'date-fns';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -24,7 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 
 export default function InvoiceForm() {
   const { id } = useParams();
-  const { invoices, customers, products, addInvoice, updateInvoice, addCustomer, fetchInvoice } = useDataStore();
+  const { invoices, customers, products, addInvoice, updateInvoice, addCustomer, findCustomerByMobile, fetchInvoice } = useDataStore();
   const { language, gstPercent, isLoaded: settingsLoaded } = useSettingsStore();
   const navigate = useNavigate();
   const activeCustomers = customers.filter(c => !c.deleted_at);
@@ -138,7 +138,7 @@ export default function InvoiceForm() {
   // Recalculate status when payment details change (only if user hasn't manually changed it)
   useEffect(() => {
     // Don't auto-calculate if user manually changed status
-    if (manualStatusChange) return;
+    if (isEditMode || manualStatusChange) return;
     
     // Simple calculation logic
     const sub = (items || []).reduce((s, i) => s + (i.total || 0), 0);
@@ -154,7 +154,7 @@ export default function InvoiceForm() {
     if (newStatus !== status) {
         setStatus(newStatus);
     }
-  }, [items, gst, advancePaid, manualStatusChange]);
+  }, [items, gst, advancePaid, manualStatusChange, isEditMode]);
 
   const addItem = () =>
     setItems([...items, { productName: '', quantity: 1, scan: 0, price: 0, total: 0 }]);
@@ -217,7 +217,7 @@ export default function InvoiceForm() {
         : advancePaid > 0
           ? 'partial'
           : 'pending';
-  const effectiveStatus = manualStatusChange ? status : calculatedStatus;
+  const effectiveStatus = isEditMode || manualStatusChange ? status : calculatedStatus;
   const effectiveType = isEditMode && existingInvoice?.type === 'Advance Payment' && effectiveStatus === 'paid' && balanceDue <= 0
     ? 'Invoice'
     : type;
@@ -241,7 +241,16 @@ export default function InvoiceForm() {
     }
 
     const selectedCustomer = activeCustomers.find((customer) => customer.id === customerId);
-    const existingCustomer = activeCustomers.find((customer) => customer.mobile === normalizedMobile);
+    let existingCustomer = activeCustomers.find((customer) => customer.mobile === normalizedMobile);
+    if (!existingCustomer) {
+      try {
+        existingCustomer = (await findCustomerByMobile(normalizedMobile)) ?? undefined;
+      } catch (error) {
+        console.error('Failed to find existing customer for invoice:', error);
+        toast.error(error instanceof Error ? error.message : 'Failed to find customer');
+        return;
+      }
+    }
     let finalCustomerId =
       selectedCustomer?.mobile === normalizedMobile
         ? selectedCustomer.id
@@ -611,8 +620,11 @@ export default function InvoiceForm() {
                             setProductSearch((search) => ({ ...search, [idx]: event.target.value }));
                             setProductPickerOpen((open) => ({ ...open, [idx]: true }));
                           }}
-                          onBlur={() => {
+                          onBlur={(event) => {
+                            const picker = event.currentTarget.parentElement;
+                            if (event.relatedTarget instanceof Node && picker?.contains(event.relatedTarget)) return;
                             setTimeout(() => {
+                              if (picker?.contains(document.activeElement)) return;
                               setProductPickerOpen((open) => ({ ...open, [idx]: false }));
                               setProductSearch((search) => ({ ...search, [idx]: '' }));
                             }, 200);
@@ -647,6 +659,7 @@ export default function InvoiceForm() {
                               type="button"
                               data-product-custom={idx}
                               role="option"
+                              onMouseDown={(event) => event.preventDefault()}
                               onClick={() => enableCustomItemForRow(idx)}
                               onKeyDown={(event) => {
                                 if (event.key === 'ArrowDown') {
@@ -670,6 +683,7 @@ export default function InvoiceForm() {
                                   data-product-option={productIndex === 0 ? idx : undefined}
                                   role="option"
                                   aria-selected={item.productName === product.name}
+                                  onMouseDown={(event) => event.preventDefault()}
                                   onClick={() => {
                                     selectProductForItem(idx, product.name);
                                     setProductSearch((search) => ({ ...search, [idx]: '' }));
