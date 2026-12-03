@@ -1,35 +1,62 @@
-# Float Walk
+# Float Walk Tiruppur Admin
 
-## App Example
-![App Example](public/example.png)
+The Float Walk admin app is a responsive billing and retail-management frontend for managing invoices, customers, products, expenses, and reports. The frontend is built with React, TypeScript, Vite, Tailwind CSS, and shadcn/ui. Its API is provided by the Node.js service in [`backend/`](./backend/).
 
+## Requirements
 
-## Technologies Used
+- Node.js 20.19+ or 22.12+
+- npm
+- MySQL for local use of the backend
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## Project info
-
-**GitHub Repository**: https://github.com/gpdhanush/float-walk-praveen.git
-
-Follow these steps:
+## Frontend setup
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone https://github.com/gpdhanush/float-walk-praveen.git
+git clone https://github.com/gpdhanush/stylestep-billing.git
+cd stylestep-billing
+npm install
+```
 
-# Step 2: Navigate to the project directory.
-cd float-walk-praveen
+Create a local `.env.local` file in the project root:
 
-# Step 3: Install the necessary dependencies.
-npm i
+```env
+VITE_API_URL=http://localhost:3001/api
+VITE_ASSET_URL=http://localhost:3001
+```
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+These `VITE_` variables are included in the client bundle. Do not put secrets in them.
+
+Start the Vite development server:
+
+```sh
 npm run dev
 ```
+
+The app is available at [http://localhost:8080](http://localhost:8080). Start the backend separately; see [`backend/README.md`](./backend/README.md) for database configuration, migrations, and API setup.
+
+## Available scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the frontend development server |
+| `npm run build` | Create the optimized production build in `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run the frontend Vitest suite |
+
+## SEO, PWA, and performance
+
+This is an administrative application, not a public marketing site. Its document metadata is descriptive for browser previews, while `noindex` prevents private admin routes from appearing in search results.
+
+The PWA manifest uses the lightweight SVG app and maskable icons in `public/`. The large legacy `favicon.svg` is excluded from the service-worker precache. Production builds use Vite’s minification and code splitting; run `npm run build` to generate the installable app assets and service worker.
+
+## Project layout
+
+```text
+src/       React application, pages, shared components, and stores
+public/    Static app assets and PWA icons
+backend/   Node.js API and database setup
+```
+
+## Repository
+
+[gpdhanush/stylestep-billing](https://github.com/gpdhanush/stylestep-billing)

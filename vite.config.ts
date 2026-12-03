@@ -29,19 +29,25 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: "Float Walk",
         short_name: "Float Walk",
-        description: "Float Walk - Footwear Retail Management System",
+        description: "Admin portal for Float Walk Tiruppur billing and retail management",
         id: "/",
-        theme_color: "#0ea5e9",
+        theme_color: "#6b68c0",
         background_color: "#ffffff",
         display: "standalone",
         start_url: "/",
         scope: "/",
         icons: [
           {
-            src: "/favicon.svg",
+            src: "/pwa-icon.svg",
             sizes: "any",
             type: "image/svg+xml",
-            purpose: "any maskable",
+            purpose: "any",
+          },
+          {
+            src: "/pwa-maskable.svg",
+            sizes: "any",
+            type: "image/svg+xml",
+            purpose: "maskable",
           },
         ],
       },
@@ -49,7 +55,7 @@ export default defineConfig(({ mode }) => ({
         mode: "production",
         cleanupOutdatedCaches: true,
         globPatterns: ["**/*.{js,css,html,svg,ico,woff2}"],
-        globIgnores: ["pwa-icon.svg", "pwa-maskable.svg"],
+        globIgnores: ["favicon.svg", "pwa-icon.svg", "pwa-maskable.svg"],
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
