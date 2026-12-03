@@ -3,10 +3,18 @@ import { useAuthStore } from '@/stores/authStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { t } from '@/lib/i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { IndianRupee, TrendingUp, FileText, Users, ShoppingCart } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfYear, endOfYear } from 'date-fns';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { useState, useMemo, useEffect } from 'react';
 import { api } from '@/services/api';
 import { ExternalLink } from 'lucide-react';
@@ -15,6 +23,37 @@ import { toast } from '../components/ui/sonner';
 import { PageTitle } from '@/components/shared/PageTitle';
 
 type StoreStatus = { closed: boolean; reason: string };
+
+const customerGrowthChartConfig = {
+  customers: {
+    label: 'Customers',
+    color: 'hsl(var(--primary))',
+  },
+  invoices: {
+    label: 'Invoices',
+    theme: {
+      light: 'hsl(345 65% 34%)',
+      dark: 'hsl(345 55% 65%)',
+    },
+  },
+} satisfies ChartConfig;
+
+const revenueExpenseChartConfig = {
+  revenue: {
+    label: 'Income',
+    theme: {
+      light: 'hsl(142 55% 34%)',
+      dark: 'hsl(142 52% 62%)',
+    },
+  },
+  expenses: {
+    label: 'Expense',
+    theme: {
+      light: 'hsl(0 72% 48%)',
+      dark: 'hsl(0 72% 66%)',
+    },
+  },
+} satisfies ChartConfig;
 
 export default function Dashboard() {
   const { invoices, customers, expenses, isLoading, dataFetched, fetchData } = useDataStore();
@@ -107,22 +146,28 @@ export default function Dashboard() {
     };
   }, [invoices, customers, expenses, selectedYear]);
 
-  // Customer growth data (month-wise) - use getCreatedDate so API createdAt/created_at both work
+  // Customer and invoice counts by month; getCreatedDate supports API createdAt/created_at variants.
   const customerGrowthData = useMemo(() => {
-    const monthData: { [key: string]: number } = {};
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    months.forEach(m => { monthData[m] = 0; });
+    const monthlyData = months.map((month) => ({ month, customers: 0, invoices: 0 }));
+    const year = parseInt(selectedYear);
 
     customers.forEach(cust => {
       const date = getCreatedDate(cust);
-      if (!isNaN(date.getTime()) && date.getFullYear() === parseInt(selectedYear)) {
-        const monthName = months[date.getMonth()];
-        monthData[monthName] = (monthData[monthName] || 0) + 1;
+      if (!isNaN(date.getTime()) && date.getFullYear() === year) {
+        monthlyData[date.getMonth()].customers += 1;
       }
     });
 
-    return months.map(month => ({ month, customers: monthData[month] || 0 }));
-  }, [customers, selectedYear]);
+    invoices.forEach((invoice) => {
+      const date = getCreatedDate(invoice);
+      if (!isNaN(date.getTime()) && date.getFullYear() === year) {
+        monthlyData[date.getMonth()].invoices += 1;
+      }
+    });
+
+    return monthlyData;
+  }, [customers, invoices, selectedYear]);
 
   // Revenue vs expenses by month for the selected year.
   const revenueExpenseData = useMemo(() => {
@@ -239,79 +284,208 @@ export default function Dashboard() {
 
       {/* Charts - 5px radius, modern */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="glass-card border-sky-300/70 bg-sky-50/30 p-6 dark:border-sky-800 dark:bg-sky-950/15">
-          <CardHeader className="p-0 pb-4">
-            <CardTitle className="text-base font-display flex items-center gap-2">
-              <Users className="w-4 h-4 text-primary" />
-              Customer Growth ({selectedYear})
-            </CardTitle>
+        <Card className="overflow-hidden border-border/70 bg-card shadow-sm">
+          <CardHeader className="flex-row items-start justify-between space-y-0 p-6 pb-3">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Users className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="space-y-1">
+                <CardTitle className="text-base font-semibold tracking-tight">
+                  Customer &amp; Invoice Growth ({selectedYear})
+                </CardTitle>
+                <p className="text-sm text-muted-foreground">New customers and invoices each month</p>
+              </div>
+            </div>
+            <span className="rounded-full border border-primary/15 bg-primary/5 px-2.5 py-1 text-xs font-medium text-primary">
+              Monthly
+            </span>
           </CardHeader>
-          <CardContent className="p-0">
-            <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={customerGrowthData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="colorCustomers" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.25}/>
-                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
-                <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} width={28} />
-                <Tooltip
-                  contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '5px' }}
-                  cursor={{ stroke: 'hsl(var(--border))' }}
+          <CardContent className="px-4 pb-5 pt-2 sm:px-6">
+            <ChartContainer config={customerGrowthChartConfig} className="h-[280px] w-full aspect-auto">
+              <LineChart
+                data={customerGrowthData}
+                accessibilityLayer
+                margin={{ top: 12, right: 12, left: 8, bottom: 0 }}
+              >
+                <CartesianGrid
+                  vertical={false}
+                  stroke="hsl(var(--border))"
+                  strokeDasharray="3 4"
+                  strokeOpacity={0.75}
                 />
+                <XAxis
+                  dataKey="month"
+                  axisLine={false}
+                  tickLine={false}
+                  tickMargin={10}
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  axisLine={false}
+                  tickLine={false}
+                  tickMargin={6}
+                  width={44}
+                  domain={[0, 'auto']}
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+                  tickFormatter={(value: number) =>
+                    new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 }).format(value)
+                  }
+                />
+                <ChartTooltip
+                  labelFormatter={(label) => `${label} ${selectedYear}`}
+                  cursor={{ stroke: 'hsl(var(--border))', strokeDasharray: '4 4' }}
+                  content={
+                    <ChartTooltipContent
+                      indicator="line"
+                      formatter={(value, name) => (
+                        <div className="flex w-full min-w-40 items-center justify-between gap-4">
+                          <span className="flex items-center gap-2 text-muted-foreground">
+                            <span
+                              className="h-0.5 w-3 rounded-full"
+                              style={{
+                                backgroundColor: name === 'Customers' ? 'var(--color-customers)' : 'var(--color-invoices)',
+                              }}
+                            />
+                            {name}
+                          </span>
+                          <span className="font-mono font-semibold tabular-nums text-foreground">
+                            {`${Number(value).toLocaleString()} ${name === 'Customers' ? 'customer' : 'invoice'}${Number(value) === 1 ? '' : 's'}`}
+                          </span>
+                        </div>
+                      )}
+                    />
+                  }
+                />
+                <ChartLegend content={<ChartLegendContent className="gap-5 pt-3" />} />
                 <Line
                   type="monotone"
                   dataKey="customers"
-                  stroke="hsl(var(--primary))"
-                  strokeWidth={2}
-                  dot={{ fill: 'hsl(var(--primary))', r: 4 }}
-                  activeDot={{ r: 5 }}
-                  fill="url(#colorCustomers)"
+                  name="Customers"
+                  stroke="var(--color-customers)"
+                  strokeWidth={2.75}
+                  dot={false}
+                  activeDot={{ r: 5, strokeWidth: 3, stroke: 'hsl(var(--card))' }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="invoices"
+                  name="Invoices"
+                  stroke="var(--color-invoices)"
+                  strokeWidth={2.75}
+                  dot={false}
+                  activeDot={{ r: 5, strokeWidth: 3, stroke: 'hsl(var(--card))' }}
                 />
               </LineChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </CardContent>
-        </div>
+        </Card>
 
-        <div className="glass-card border-rose-300/70 bg-rose-50/30 p-6 dark:border-rose-800 dark:bg-rose-950/15">
-          <CardHeader className="p-0 pb-4">
-            <CardTitle className="text-base font-display flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-primary" />
-              Revenue vs Expenses ({selectedYear})
-            </CardTitle>
+        <Card className="overflow-hidden border-border/70 bg-card shadow-sm">
+          <CardHeader className="flex-row items-start justify-between space-y-0 p-6 pb-3">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <TrendingUp className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="space-y-1">
+                <CardTitle className="text-base font-semibold tracking-tight">
+                  Revenue vs Expenses ({selectedYear})
+                </CardTitle>
+                <p className="text-sm text-muted-foreground">Monthly income and spending</p>
+              </div>
+            </div>
+            <span className="rounded-full border border-primary/15 bg-primary/5 px-2.5 py-1 text-xs font-medium text-primary">
+              Monthly
+            </span>
           </CardHeader>
-          <CardContent className="p-0">
-            <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={revenueExpenseData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="revenueLine" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#0ea5e9" />
-                    <stop offset="100%" stopColor="#14b8a6" />
-                  </linearGradient>
-                  <linearGradient id="expenseLine" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#f43f5e" />
-                    <stop offset="100%" stopColor="#f97316" />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="4 4" stroke="hsl(var(--border))" opacity={0.45} vertical={false} />
-                <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} width={48} tickFormatter={(value) => `₹${Number(value) >= 1000 ? `${(Number(value) / 1000).toFixed(0)}k` : value}`} />
-                <Tooltip
-                  contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', boxShadow: '0 10px 25px -12px rgba(15, 23, 42, 0.35)' }}
-                  labelStyle={{ color: 'hsl(var(--foreground))', fontWeight: 600, marginBottom: 4 }}
-                  formatter={(value: number, name: string) => [`₹${Number(value).toLocaleString('en-IN')}`, name === 'revenue' ? 'Revenue' : 'Expenses']}
-                  cursor={{ stroke: 'hsl(var(--muted-foreground))', strokeDasharray: '4 4' }}
+          <CardContent className="px-4 pb-5 pt-2 sm:px-6">
+            <ChartContainer config={revenueExpenseChartConfig} className="h-[280px] w-full aspect-auto">
+              <LineChart
+                data={revenueExpenseData}
+                accessibilityLayer
+                margin={{ top: 12, right: 12, left: 8, bottom: 0 }}
+              >
+                <CartesianGrid
+                  vertical={false}
+                  stroke="hsl(var(--border))"
+                  strokeDasharray="3 4"
+                  strokeOpacity={0.75}
                 />
-                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} formatter={(value) => value === 'revenue' ? 'Revenue' : 'Expenses'} />
-                <Line type="monotone" dataKey="revenue" stroke="url(#revenueLine)" strokeWidth={3} dot={{ r: 3, fill: '#0ea5e9', strokeWidth: 0 }} activeDot={{ r: 6, stroke: '#fff', strokeWidth: 2 }} />
-                <Line type="monotone" dataKey="expenses" stroke="url(#expenseLine)" strokeWidth={3} dot={{ r: 3, fill: '#f43f5e', strokeWidth: 0 }} activeDot={{ r: 6, stroke: '#fff', strokeWidth: 2 }} />
+                <XAxis
+                  dataKey="month"
+                  axisLine={false}
+                  tickLine={false}
+                  tickMargin={10}
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tickMargin={6}
+                  width={52}
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+                  tickFormatter={(value: number) =>
+                    new Intl.NumberFormat('en-IN', {
+                      style: 'currency',
+                      currency: 'INR',
+                      notation: 'compact',
+                      maximumFractionDigits: 1,
+                    }).format(value)
+                  }
+                />
+                <ChartTooltip
+                  labelFormatter={(label) => `${label} ${selectedYear}`}
+                  cursor={{ stroke: 'hsl(var(--border))', strokeDasharray: '4 4' }}
+                  content={
+                    <ChartTooltipContent
+                      indicator="line"
+                      formatter={(value, name) => (
+                        <div className="flex w-full min-w-40 items-center justify-between gap-4">
+                          <span className="flex items-center gap-2 text-muted-foreground">
+                            <span
+                              className="h-0.5 w-3 rounded-full"
+                              style={{
+                                backgroundColor: name === 'Income' ? 'var(--color-revenue)' : 'var(--color-expenses)',
+                              }}
+                            />
+                            {name}
+                          </span>
+                          <span className="font-mono font-semibold tabular-nums text-foreground">
+                            {new Intl.NumberFormat('en-IN', {
+                              style: 'currency',
+                              currency: 'INR',
+                              maximumFractionDigits: 0,
+                            }).format(Number(value))}
+                          </span>
+                        </div>
+                      )}
+                    />
+                  }
+                />
+                <ChartLegend content={<ChartLegendContent className="gap-5 pt-3" />} />
+                <Line
+                  type="monotone"
+                  dataKey="revenue"
+                  name="Income"
+                  stroke="var(--color-revenue)"
+                  strokeWidth={2.75}
+                  dot={false}
+                  activeDot={{ r: 5, strokeWidth: 3, stroke: 'hsl(var(--card))' }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="expenses"
+                  name="Expense"
+                  stroke="var(--color-expenses)"
+                  strokeWidth={2.75}
+                  dot={false}
+                  activeDot={{ r: 5, strokeWidth: 3, stroke: 'hsl(var(--card))' }}
+                />
               </LineChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </CardContent>
-        </div>
+        </Card>
       </div>
     </div>
   );

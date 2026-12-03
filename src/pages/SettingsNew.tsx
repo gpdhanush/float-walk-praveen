@@ -224,6 +224,7 @@ export default function SettingsNew() {
                       onChange={e => { setStoreForm({ ...storeForm, storeName: e.target.value }); setStoreErrors(errors => ({ ...errors, storeName: '' })); }}
                       placeholder="Enter store name"
                       aria-invalid={!!storeErrors.storeName}
+                      className="bg-card"
                     />
                     {storeErrors.storeName && <p className="text-xs text-destructive">{storeErrors.storeName}</p>}
                   </div>
@@ -234,6 +235,7 @@ export default function SettingsNew() {
                       onChange={e => { setStoreForm({ ...storeForm, ownerName: e.target.value }); setStoreErrors(errors => ({ ...errors, ownerName: '' })); }}
                       placeholder="Enter owner name"
                       aria-invalid={!!storeErrors.ownerName}
+                      className="bg-card"
                     />
                     {storeErrors.ownerName && <p className="text-xs text-destructive">{storeErrors.ownerName}</p>}
                   </div>
@@ -259,6 +261,7 @@ export default function SettingsNew() {
                       onChange={e => { const mobile = e.target.value.replace(/\D/g, '').slice(0, 10); setStoreForm({ ...storeForm, mobile }); setStoreErrors(errors => ({ ...errors, mobile: '' })); }}
                       placeholder="10-digit number"
                       aria-invalid={!!storeErrors.mobile}
+                      className="bg-card"
                     />
                     {storeErrors.mobile && <p className="text-xs text-destructive">{storeErrors.mobile}</p>}
                   </div>
@@ -271,6 +274,7 @@ export default function SettingsNew() {
                       onChange={e => { const officeMobile = e.target.value.replace(/\D/g, '').slice(0, 10); setStoreForm({ ...storeForm, officeMobile }); setStoreErrors(errors => ({ ...errors, officeMobile: '' })); }}
                       placeholder="Optional number"
                       aria-invalid={!!storeErrors.officeMobile}
+                      className="bg-card"
                     />
                     {storeErrors.officeMobile && <p className="text-xs text-destructive">{storeErrors.officeMobile}</p>}
                   </div>
@@ -280,7 +284,7 @@ export default function SettingsNew() {
                       value={Number.isFinite(Number(storeForm.gstPercent)) ? String(Number(storeForm.gstPercent)) : ''}
                       onValueChange={(v) => setStoreForm({ ...storeForm, gstPercent: Number(v) })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger className="bg-card">
                         <SelectValue placeholder="Select GST %" />
                       </SelectTrigger>
                       <SelectContent>
@@ -297,6 +301,7 @@ export default function SettingsNew() {
                       value={storeForm.gstNumber}
                       placeholder="Enter GST number"
                       onChange={e => setStoreForm({ ...storeForm, gstNumber: e.target.value })}
+                      className="bg-card"
                     />
                   </div>
                 </div>
@@ -313,7 +318,7 @@ export default function SettingsNew() {
                     value={storeForm.address}
                     onChange={e => { setStoreForm({ ...storeForm, address: e.target.value }); setStoreErrors(errors => ({ ...errors, address: '' })); }}
                     placeholder="Enter store address"
-                    className="min-h-28 resize-y"
+                    className="min-h-28 resize-y bg-card"
                     aria-invalid={!!storeErrors.address}
                   />
                   {storeErrors.address && <p className="text-xs text-destructive">{storeErrors.address}</p>}
