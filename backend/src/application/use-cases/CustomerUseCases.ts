@@ -4,6 +4,7 @@ import type {
   FindCustomersFilter,
 } from '../../domain/repositories/ICustomerRepository.js';
 import { AppError, ErrorCodes } from '../../utils/errors.js';
+import { randomUUID } from 'crypto';
 
 export class CustomerUseCases {
   constructor(private readonly customerRepo: ICustomerRepository) {}
@@ -23,7 +24,7 @@ export class CustomerUseCases {
       throw new AppError(ErrorCodes.CONFLICT, 'Customer with this mobile already exists', 409);
     }
     return this.customerRepo.create({
-      id: crypto.randomUUID(),
+      id: randomUUID(),
       name: data.name,
       mobile: data.mobile,
       whatsapp: data.whatsapp ?? null,

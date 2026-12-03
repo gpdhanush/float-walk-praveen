@@ -7,13 +7,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { Trash2, Check, ChevronsUpDown, ArrowLeft } from 'lucide-react';
+import { Trash2, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageTitle } from '@/components/shared/PageTitle';
 import { format } from 'date-fns';
 import { useNavigate, useParams } from 'react-router-dom';
-import { cn } from '@/lib/utils';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DatePicker } from '@/components/ui/date-time-picker';
 import {
   Select,
@@ -242,13 +240,14 @@ export default function InvoiceForm() {
       return;
     }
 
-    let finalCustomerId = customerId;
+    const selectedCustomer = activeCustomers.find((customer) => customer.id === customerId);
+    const existingCustomer = activeCustomers.find((customer) => customer.mobile === normalizedMobile);
+    let finalCustomerId =
+      selectedCustomer?.mobile === normalizedMobile
+        ? selectedCustomer.id
+        : existingCustomer?.id ?? '';
 
-    // Create new customer if not selected from list
-    if (!finalCustomerId) {
-      const existingCustomer = activeCustomers.find((customer) => customer.mobile === normalizedMobile);
-      if (existingCustomer) finalCustomerId = existingCustomer.id;
-    }
+    // Create the customer when the selected ID does not match the entered mobile.
     if (!finalCustomerId) {
       const newId = await addCustomer({
         name: normalizedName,
@@ -468,14 +467,13 @@ export default function InvoiceForm() {
                       // Select first customer on Enter if dropdown is open
                       if (e.key === 'Enter' && customerSearchOpen) {
                         e.preventDefault();
-                        const matches = activeCustomers.filter(c => c.mobile.includes(customerMobile));
-                        if (matches.length > 0) {
-                          const first = matches[0];
-                          setCustomerId(first.id);
-                          setCustomerName(first.name);
-                          setCustomerMobile(first.mobile);
-                          setCustomerEmail(first.email || '');
-                          setCustomerAddress(first.address);
+                        const exactMatch = activeCustomers.find(c => c.mobile === customerMobile);
+                        if (exactMatch) {
+                          setCustomerId(exactMatch.id);
+                          setCustomerName(exactMatch.name);
+                          setCustomerMobile(exactMatch.mobile);
+                          setCustomerEmail(exactMatch.email || '');
+                          setCustomerAddress(exactMatch.address);
                           setCustomerSearchOpen(false);
                         }
                       }
@@ -575,7 +573,7 @@ export default function InvoiceForm() {
               </div>
               {items.map((item, idx) => (
                 <div key={idx} className="grid grid-cols-12 gap-3 items-end bg-muted/20 p-2 rounded-[5px]">
-                  <div className="col-span-4">
+                  <div className="relative col-span-4">
                     {customItemMode[idx] ? (
                       <div className="flex gap-2">
                         <Input
@@ -589,59 +587,108 @@ export default function InvoiceForm() {
                         </Button>
                       </div>
                     ) : (
-                      <Popover
-                        open={!!productPickerOpen[idx]}
-                        onOpenChange={(open) => setProductPickerOpen((s) => ({ ...s, [idx]: open }))}
-                      >
-                        <PopoverTrigger asChild>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            role="combobox"
-                            className={cn(
-                              "w-full justify-between rounded-[5px] bg-transparent font-normal",
-                              !item.productName && "text-muted-foreground",
-                            )}
+                      <>
+                        <Input
+                          placeholder="Select product"
+                          value={productPickerOpen[idx] ? (productSearch[idx] || '') : item.productName}
+                          role="combobox"
+                          aria-expanded={!!productPickerOpen[idx]}
+                          aria-controls={`product-options-${idx}`}
+                          aria-autocomplete="list"
+                          data-product-input={idx}
+                          className="w-full"
+                          onFocus={() => {
+                            setProductSearch((search) => ({ ...search, [idx]: '' }));
+                            setProductPickerOpen((open) => ({ ...open, [idx]: true }));
+                          }}
+                          onChange={(event) => {
+                            setProductSearch((search) => ({ ...search, [idx]: event.target.value }));
+                            setProductPickerOpen((open) => ({ ...open, [idx]: true }));
+                          }}
+                          onBlur={() => {
+                            setTimeout(() => {
+                              setProductPickerOpen((open) => ({ ...open, [idx]: false }));
+                              setProductSearch((search) => ({ ...search, [idx]: '' }));
+                            }, 200);
+                          }}
+                          onKeyDown={(event) => {
+                            const matches = activeProducts.filter((product) =>
+                              product.name.toLowerCase().includes((productSearch[idx] || '').trim().toLowerCase())
+                            );
+                            if (event.key === 'ArrowDown') {
+                              event.preventDefault();
+                              const firstOption = document.querySelector<HTMLElement>(`[data-product-option="${idx}"]`);
+                              const customOption = document.querySelector<HTMLElement>(`[data-product-custom="${idx}"]`);
+                              (firstOption || customOption)?.focus();
+                            } else if (event.key === 'Enter' && productPickerOpen[idx] && matches.length > 0) {
+                              event.preventDefault();
+                              selectProductForItem(idx, matches[0].name);
+                              setProductSearch((search) => ({ ...search, [idx]: '' }));
+                              setProductPickerOpen((open) => ({ ...open, [idx]: false }));
+                            } else if (event.key === 'Escape') {
+                              setProductSearch((search) => ({ ...search, [idx]: '' }));
+                              setProductPickerOpen((open) => ({ ...open, [idx]: false }));
+                            }
+                          }}
+                        />
+                        {productPickerOpen[idx] && (
+                          <div
+                            id={`product-options-${idx}`}
+                            role="listbox"
+                            className="absolute z-50 mt-1 max-h-[200px] w-full overflow-auto rounded-[5px] border border-gray-200 bg-white text-popover-foreground shadow-lg dark:border-gray-700 dark:bg-gray-800"
                           >
-                            <span className="truncate">
-                              {item.productName ? item.productName : "Select product"}
-                            </span>
-                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="z-[100] w-[360px] rounded-[5px] bg-white p-0 text-black dark:bg-slate-900 dark:text-white" align="start">
-                          <div className="border-b border-gray-200 p-2 dark:border-slate-700">
-                            <Input
-                              autoFocus
-                              placeholder="Search products..."
-                              value={productSearch[idx] || ''}
-                              onChange={(event) => setProductSearch((search) => ({ ...search, [idx]: event.target.value }))}
-                              className="h-9 border-0 bg-transparent text-black shadow-none focus-visible:ring-0 dark:text-white"
-                            />
-                          </div>
-                          <div className="max-h-[260px] overflow-y-auto p-1">
                             <button
                               type="button"
+                              data-product-custom={idx}
+                              role="option"
                               onClick={() => enableCustomItemForRow(idx)}
-                              className="flex w-full rounded-[5px] px-3 py-2 text-left text-sm text-black hover:bg-gray-100 hover:text-black dark:text-white dark:hover:bg-slate-800 dark:hover:text-black"
+                              onKeyDown={(event) => {
+                                if (event.key === 'ArrowDown') {
+                                  event.preventDefault();
+                                  document.querySelector<HTMLElement>(`[data-product-option="${idx}"]`)?.focus();
+                                } else if (event.key === 'ArrowUp' || event.key === 'Escape') {
+                                  event.preventDefault();
+                                  document.querySelector<HTMLElement>(`[data-product-input="${idx}"]`)?.focus();
+                                }
+                              }}
+                              className="flex w-full cursor-pointer items-center justify-between border-b px-3 py-2 text-left text-sm outline-none hover:bg-gray-100 focus:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700 dark:focus:bg-gray-700"
                             >
                               Other (Custom item)
                             </button>
                             {activeProducts
                               .filter((product) => product.name.toLowerCase().includes((productSearch[idx] || '').trim().toLowerCase()))
-                              .map((product) => (
+                              .map((product, productIndex) => (
                                 <button
                                   type="button"
                                   key={product.id}
+                                  data-product-option={productIndex === 0 ? idx : undefined}
+                                  role="option"
+                                  aria-selected={item.productName === product.name}
                                   onClick={() => {
                                     selectProductForItem(idx, product.name);
                                     setProductSearch((search) => ({ ...search, [idx]: '' }));
                                     setProductPickerOpen((open) => ({ ...open, [idx]: false }));
                                   }}
-                                  className="flex w-full items-center justify-between rounded-[5px] px-3 py-2 text-left text-sm text-black hover:bg-gray-100 hover:text-black dark:text-white dark:hover:bg-slate-800 dark:hover:text-black"
+                                  onKeyDown={(event) => {
+                                    if (event.key === 'ArrowDown') {
+                                      event.preventDefault();
+                                      (event.currentTarget.nextElementSibling as HTMLElement | null)?.focus();
+                                    } else if (event.key === 'ArrowUp') {
+                                      event.preventDefault();
+                                      if (event.currentTarget.previousElementSibling) {
+                                        (event.currentTarget.previousElementSibling as HTMLElement).focus();
+                                      } else {
+                                        document.querySelector<HTMLElement>(`[data-product-custom="${idx}"]`)?.focus();
+                                      }
+                                    } else if (event.key === 'Escape') {
+                                      event.preventDefault();
+                                      document.querySelector<HTMLElement>(`[data-product-input="${idx}"]`)?.focus();
+                                    }
+                                  }}
+                                  className="flex w-full cursor-pointer items-center justify-between border-b px-3 py-2 text-left text-sm outline-none last:border-0 hover:bg-gray-100 focus:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700 dark:focus:bg-gray-700"
                                 >
                                   <span className="truncate">{product.name}</span>
-                                  <span className="ml-3 whitespace-nowrap text-gray-600 dark:text-gray-300">
+                                  <span className="ml-3 whitespace-nowrap text-muted-foreground">
                                     ₹{Number(product.price ?? 0).toLocaleString('en-IN')}
                                   </span>
                                 </button>
@@ -650,8 +697,8 @@ export default function InvoiceForm() {
                               <p className="px-3 py-4 text-center text-sm text-gray-500 dark:text-gray-400">No products found.</p>
                             )}
                           </div>
-                        </PopoverContent>
-                      </Popover>
+                        )}
+                      </>
                     )}
                   </div>
                   <div className="col-span-1">

@@ -16,7 +16,9 @@ export default function Customers() {
   const navigate = useNavigate();
 
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const activeCustomers = customers.filter(c => !c.deleted_at);
+  const activeCustomers = customers
+    .filter(c => !c.deleted_at)
+    .sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0));
 
   const openNew = () => {
     navigate('/customers/new');
@@ -36,7 +38,7 @@ export default function Customers() {
 
   const columns = [
     { key: 'sno', header: 'S.No', align: 'center' as const, width: '100px', render: (_: any, i: number) => i + 1 },
-    { key: 'name', header: t('name', language), align: 'left' as const },
+    { key: 'name', header: t('name', language), align: 'left' as const, sortable: false },
     { key: 'mobile', header: t('mobile', language) },
     { key: 'address', header: t('address', language), align: 'left' as const },
   ];
@@ -55,7 +57,6 @@ export default function Customers() {
         columns={columns}
         searchKeys={['name', 'mobile', 'address']}
         exportFileName="customers"
-        defaultSortKey="name"
         fontSize={18}
         actions={(c: Customer) => (
           <div className="flex justify-center gap-1">

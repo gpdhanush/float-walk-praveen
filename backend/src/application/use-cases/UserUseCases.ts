@@ -5,6 +5,7 @@ import type {
 } from "../../domain/repositories/IUserRepository.js";
 import { AppError, ErrorCodes } from "../../utils/errors.js";
 import { AuthService } from "../services/AuthService.js";
+import { randomUUID } from "crypto";
 
 export class UserUseCases {
   constructor(
@@ -25,7 +26,7 @@ export class UserUseCases {
     }
     const passwordHash = await this.authService.hashPassword(data.password);
     const user = await this.userRepo.create({
-      id: crypto.randomUUID(),
+      id: randomUUID(),
       email: data.email,
       passwordHash,
       name: data.name,

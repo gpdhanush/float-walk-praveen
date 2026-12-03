@@ -313,7 +313,7 @@ export class InvoiceUseCases {
           item.quantity,
         );
         await this.invoiceRepo.addItem({
-          id: crypto.randomUUID(),
+          id: randomUUID(),
           invoiceId: id,
           productName: item.productName,
           quantity: item.quantity,

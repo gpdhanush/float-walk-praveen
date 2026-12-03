@@ -4,6 +4,7 @@ import type {
   FindExpensesFilter,
 } from '../../domain/repositories/IExpenseRepository.js';
 import type { CodeGeneratorService } from '../services/CodeGeneratorService.js';
+import { randomUUID } from 'crypto';
 
 export class ExpenseUseCases {
   constructor(
@@ -19,7 +20,7 @@ export class ExpenseUseCases {
   }): Promise<Expense> {
     const code = await this.codeGenerator.generate('EXP');
     return this.expenseRepo.create({
-      id: crypto.randomUUID(),
+      id: randomUUID(),
       code,
       category: data.category,
       amount: data.amount,

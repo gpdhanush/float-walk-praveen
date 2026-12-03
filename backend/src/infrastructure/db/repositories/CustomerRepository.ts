@@ -71,7 +71,7 @@ export class CustomerRepository implements ICustomerRepository {
     const total = countRows[0]?.total ?? 0;
 
     const rows = await selectRows<Record<string, unknown>>(
-      `SELECT * FROM customers ${where} ORDER BY name ASC LIMIT ? OFFSET ?`,
+      `SELECT * FROM customers ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
       [...params, limit, offset]
     );
     const customers = mapRows<Customer>(rows);

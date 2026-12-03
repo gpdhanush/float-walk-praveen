@@ -150,9 +150,16 @@ export const useDataStore = create<DataState>((set, get) => ({
         deleted_at: (e.deleted_at ?? e.deletedAt ?? null) as string | null,
         created_at: String(e.created_at ?? e.createdAt ?? ''),
       });
+      const normalizeCustomer = (
+        customer: Customer & { createdAt?: string | Date; deletedAt?: string | null }
+      ): Customer => ({
+        ...customer,
+        created_at: String(customer.created_at ?? customer.createdAt ?? ''),
+        deleted_at: customer.deleted_at ?? customer.deletedAt ?? null,
+      });
 
       set({ 
-        customers: customersRes.data || [], 
+        customers: (customersRes.data || []).map(normalizeCustomer),
         invoices: invoicesRes.data || [],
         expenses: (expensesRes.data || []).map(normalizeExpense),
         products: productsRes.data || [],
@@ -183,8 +190,12 @@ export const useDataStore = create<DataState>((set, get) => ({
 
       const res = await api.post('/customers', payload);
       const data = (res && typeof res === 'object' && 'success' in res) ? (res as any).data : (res as any)?.data ?? res;
-      const newCustomer = { ...c, ...data, created_at: data.created_at || new Date().toISOString() };
-      set(s => ({ customers: [...s.customers, newCustomer] }));
+      const newCustomer = {
+        ...c,
+        ...data,
+        created_at: data.created_at || data.createdAt || new Date().toISOString(),
+      };
+      set(s => ({ customers: [newCustomer, ...s.customers] }));
       return data.id;
     } catch (e) {
       console.error(e);
