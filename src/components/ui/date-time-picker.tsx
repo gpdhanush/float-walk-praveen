@@ -8,7 +8,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
-const pickerButtonClass = 'mt-2 h-10 w-full rounded-[5px] border border-input bg-transparent justify-start px-3 font-normal';
+const pickerButtonClass = 'mt-2 h-10 w-full rounded-[5px] border border-input bg-transparent justify-start px-4 font-normal';
 
 export interface DatePickerProps {
   value: string;

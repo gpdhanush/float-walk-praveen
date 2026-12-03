@@ -58,7 +58,7 @@ export default function Customers() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-center justify-between">
         <PageTitle>{t('customers', language)}</PageTitle>
         <Button onClick={openNew} size="sm">
@@ -73,7 +73,7 @@ export default function Customers() {
         exportFileName="customers"
         fontSize={18}
         actions={(c: Customer) => (
-          <div className="flex justify-center gap-1">
+          <div className="flex justify-center gap-2">
             <Button variant="ghost" size="icon" onClick={() => openEdit(c)}>
               <Pencil className="w-4 h-4" />
             </Button>

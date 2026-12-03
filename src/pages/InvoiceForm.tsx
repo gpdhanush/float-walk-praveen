@@ -385,7 +385,7 @@ export default function InvoiceForm() {
   };
 
   return (
-    <div className="space-y-6 w-full p-4">
+    <div className="space-y-8 w-full p-4">
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" onClick={() => navigate('/invoices')}>
             <ArrowLeft className="w-4 h-4" />
@@ -396,8 +396,8 @@ export default function InvoiceForm() {
       <Card className="w-full [&_input]:bg-transparent [&_textarea]:bg-transparent [&_[role=combobox]]:bg-transparent">
         <CardHeader className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <CardTitle>Invoice Details</CardTitle>
-            <div className="flex flex-wrap items-center justify-end gap-3">
-                <div className="flex h-10 items-center gap-2 rounded-[5px] border border-border px-3">
+            <div className="flex flex-wrap items-center justify-end gap-4">
+                <div className="flex h-10 items-center gap-2 rounded-[5px] border border-border px-4">
                   <Label className="text-sm">Bill Type</Label>
                   <span className="text-xs text-muted-foreground">Non-GST</span>
                   <Switch
@@ -434,7 +434,7 @@ export default function InvoiceForm() {
                 </Select>
             </div>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-8">
             {/* Customer Section */}
             <div className="space-y-4 border-b pb-4">
               <Label>Customer Details</Label>
@@ -502,7 +502,7 @@ export default function InvoiceForm() {
                                     key={c.id}
                                     data-customer-item
                                     tabIndex={0}
-                                    className="p-3 hover:bg-gray-100 dark:hover:bg-gray-700 focus:bg-gray-100 dark:focus:bg-gray-700 cursor-pointer text-sm flex justify-between items-center border-b last:border-0 outline-none"
+                                    className="p-4 hover:bg-gray-100 dark:hover:bg-gray-700 focus:bg-gray-100 dark:focus:bg-gray-700 cursor-pointer text-sm flex justify-between items-center border-b last:border-0 outline-none"
                                     onClick={() => {
                                         setCustomerId(c.id);
                                         setCustomerName(c.name);
@@ -545,7 +545,7 @@ export default function InvoiceForm() {
                                   </div>
                               ))
                           ) : (
-                              <div className="p-3 text-sm text-gray-500 italic text-center">
+                              <div className="p-4 text-sm text-gray-500 italic text-center">
                                 No customer found. New customer will be created.
                               </div>
                           )}
@@ -670,7 +670,7 @@ export default function InvoiceForm() {
                                   document.querySelector<HTMLElement>(`[data-product-input="${idx}"]`)?.focus();
                                 }
                               }}
-                              className="flex w-full cursor-pointer items-center justify-between border-b px-3 py-2 text-left text-sm outline-none hover:bg-gray-100 focus:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700 dark:focus:bg-gray-700"
+                              className="flex w-full cursor-pointer items-center justify-between border-b px-4 py-2 text-left text-sm outline-none hover:bg-gray-100 focus:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700 dark:focus:bg-gray-700"
                             >
                               Other (Custom item)
                             </button>
@@ -705,7 +705,7 @@ export default function InvoiceForm() {
                                       document.querySelector<HTMLElement>(`[data-product-input="${idx}"]`)?.focus();
                                     }
                                   }}
-                                  className="flex w-full cursor-pointer items-center justify-between border-b px-3 py-2 text-left text-sm outline-none last:border-0 hover:bg-gray-100 focus:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700 dark:focus:bg-gray-700"
+                                  className="flex w-full cursor-pointer items-center justify-between border-b px-4 py-2 text-left text-sm outline-none last:border-0 hover:bg-gray-100 focus:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-700 dark:focus:bg-gray-700"
                                 >
                                   <span className="truncate">{product.name}</span>
                                   <span className="ml-3 whitespace-nowrap text-muted-foreground">
@@ -714,7 +714,7 @@ export default function InvoiceForm() {
                                 </button>
                               ))}
                             {activeProducts.filter((product) => product.name.toLowerCase().includes((productSearch[idx] || '').trim().toLowerCase())).length === 0 && (
-                              <p className="px-3 py-4 text-center text-sm text-gray-500 dark:text-gray-400">No products found.</p>
+                              <p className="px-4 py-4 text-center text-sm text-gray-500 dark:text-gray-400">No products found.</p>
                             )}
                           </div>
                         )}
@@ -763,7 +763,7 @@ export default function InvoiceForm() {
                         setGst(val);
                         setIsGstBill(val > 0);
                       }}>
-                        <SelectTrigger className="w-[140px] px-3">
+                        <SelectTrigger className="w-[140px] px-4">
                           <SelectValue placeholder="Select GST" />
                         </SelectTrigger>
                         <SelectContent>

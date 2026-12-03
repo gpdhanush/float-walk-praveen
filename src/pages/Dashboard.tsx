@@ -193,7 +193,7 @@ export default function Dashboard() {
   }, [invoices, expenses, selectedYear]);
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-8 pb-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <PageTitle>
@@ -214,7 +214,7 @@ export default function Dashboard() {
       </div>
 
       {storeStatus && <section className={storeStatus.closed ? 'overflow-hidden rounded-[5px] border border-red-200 bg-red-50 shadow-sm dark:border-red-900/50 dark:bg-red-950/20' : 'rounded-[5px] border border-emerald-200 bg-emerald-50 shadow-sm dark:border-emerald-900/50 dark:bg-emerald-950/20'}>
-        <div className="flex flex-wrap items-center justify-between gap-5 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-6">
           <div className="flex items-center gap-4">
             {storeStatus.closed && <img src="/closed.png" alt="Store closed" className="h-20 w-24 object-contain" />}
             <div><p className={storeStatus.closed ? 'text-xl font-bold text-red-700 dark:text-red-300' : 'text-xl font-bold text-emerald-700 dark:text-emerald-300'}>{storeStatus.closed ? 'Store is currently closed' : 'Store is open'}</p><p className={storeStatus.closed ? 'mt-1 text-sm text-red-800/80 dark:text-red-200/80' : 'mt-1 text-sm text-emerald-800/80 dark:text-emerald-200/80'}>{storeStatus.closed ? (storeStatus.reason || 'The store is temporarily closed.') : 'The store is accepting customers.'}</p></div>
@@ -225,7 +225,7 @@ export default function Dashboard() {
 
       {/* 5 Stats Cards - 5px radius, modern */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="glass-card border-green-600/70 bg-cyan-50/50 p-5 transition-shadow hover:shadow-lg dark:border-cyan-800 dark:bg-cyan-950/20">
+        <div className="glass-card border-green-600/70 bg-cyan-50/50 p-6 transition-shadow hover:shadow-lg dark:border-cyan-800 dark:bg-cyan-950/20">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground font-medium">Total Revenue</p>
@@ -236,7 +236,7 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-        <div className="glass-card border-cyan-600/70 bg-emerald-50/50 p-5 transition-shadow hover:shadow-lg dark:border-emerald-800 dark:bg-emerald-950/20">
+        <div className="glass-card border-cyan-600/70 bg-emerald-50/50 p-6 transition-shadow hover:shadow-lg dark:border-emerald-800 dark:bg-emerald-950/20">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground font-medium">Total Customers</p>
@@ -247,7 +247,7 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-        <div className="glass-card border-violet-300/70 bg-violet-50/50 p-5 transition-shadow hover:shadow-lg dark:border-violet-800 dark:bg-violet-950/20">
+        <div className="glass-card border-violet-300/70 bg-violet-50/50 p-6 transition-shadow hover:shadow-lg dark:border-violet-800 dark:bg-violet-950/20">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground font-medium">Total Invoices</p>
@@ -258,7 +258,7 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-        <div className="glass-card border-sky-600/70 bg-sky-50/50 p-5 transition-shadow hover:shadow-lg dark:border-sky-300 dark:bg-sky-950/20">
+        <div className="glass-card border-sky-600/70 bg-sky-50/50 p-6 transition-shadow hover:shadow-lg dark:border-sky-300 dark:bg-sky-950/20">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground font-medium">Total Expenses</p>
@@ -269,7 +269,7 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-        <div className="glass-card border-primary/30 bg-primary/5 p-5 transition-shadow hover:shadow-lg dark:border-primary/40 dark:bg-primary/10">
+        <div className="glass-card border-primary/30 bg-primary/5 p-6 transition-shadow hover:shadow-lg dark:border-primary/40 dark:bg-primary/10">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground font-medium">Today&apos;s Expense</p>
@@ -285,8 +285,8 @@ export default function Dashboard() {
       {/* Charts - 5px radius, modern */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="overflow-hidden border-border/70 bg-card shadow-sm">
-          <CardHeader className="flex-row items-start justify-between space-y-0 p-6 pb-3">
-            <div className="flex items-start gap-3">
+          <CardHeader className="flex-row items-start justify-between space-y-0 p-6 pb-4">
+            <div className="flex items-start gap-4">
               <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <Users className="h-4 w-4" aria-hidden="true" />
               </span>
@@ -297,11 +297,11 @@ export default function Dashboard() {
                 <p className="text-sm text-muted-foreground">New customers and invoices each month</p>
               </div>
             </div>
-            <span className="rounded-full border border-primary/15 bg-primary/5 px-2.5 py-1 text-xs font-medium text-primary">
+            <span className="rounded-full border border-primary/15 bg-primary/5 px-2 py-1 text-xs font-medium text-primary">
               Monthly
             </span>
           </CardHeader>
-          <CardContent className="px-4 pb-5 pt-2 sm:px-6">
+          <CardContent className="px-4 pb-6 pt-2 sm:px-6">
             <ChartContainer config={customerGrowthChartConfig} className="h-[280px] w-full aspect-auto">
               <LineChart
                 data={customerGrowthData}
@@ -358,7 +358,7 @@ export default function Dashboard() {
                     />
                   }
                 />
-                <ChartLegend content={<ChartLegendContent className="gap-5 pt-3" />} />
+                <ChartLegend content={<ChartLegendContent className="gap-4 pt-4" />} />
                 <Line
                   type="monotone"
                   dataKey="customers"
@@ -383,8 +383,8 @@ export default function Dashboard() {
         </Card>
 
         <Card className="overflow-hidden border-border/70 bg-card shadow-sm">
-          <CardHeader className="flex-row items-start justify-between space-y-0 p-6 pb-3">
-            <div className="flex items-start gap-3">
+          <CardHeader className="flex-row items-start justify-between space-y-0 p-6 pb-4">
+            <div className="flex items-start gap-4">
               <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <TrendingUp className="h-4 w-4" aria-hidden="true" />
               </span>
@@ -395,11 +395,11 @@ export default function Dashboard() {
                 <p className="text-sm text-muted-foreground">Monthly income and spending</p>
               </div>
             </div>
-            <span className="rounded-full border border-primary/15 bg-primary/5 px-2.5 py-1 text-xs font-medium text-primary">
+            <span className="rounded-full border border-primary/15 bg-primary/5 px-2 py-1 text-xs font-medium text-primary">
               Monthly
             </span>
           </CardHeader>
-          <CardContent className="px-4 pb-5 pt-2 sm:px-6">
+          <CardContent className="px-4 pb-6 pt-2 sm:px-6">
             <ChartContainer config={revenueExpenseChartConfig} className="h-[280px] w-full aspect-auto">
               <LineChart
                 data={revenueExpenseData}
@@ -463,7 +463,7 @@ export default function Dashboard() {
                     />
                   }
                 />
-                <ChartLegend content={<ChartLegendContent className="gap-5 pt-3" />} />
+                <ChartLegend content={<ChartLegendContent className="gap-4 pt-4" />} />
                 <Line
                   type="monotone"
                   dataKey="revenue"

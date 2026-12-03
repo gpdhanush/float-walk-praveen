@@ -185,7 +185,7 @@ export default function SettingsNew() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-8">
       <header className="space-y-2">
         <PageTitle>Settings</PageTitle>
         <p className="max-w-2xl text-sm text-muted-foreground">
@@ -193,10 +193,10 @@ export default function SettingsNew() {
         </p>
       </header>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.8fr)]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.8fr)]">
         <Card className="overflow-hidden border-border/80 shadow-sm">
           <CardHeader className="border-b border-border/70 bg-muted/20 p-4 sm:p-6">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <Store className="h-5 w-5" aria-hidden="true" />
               </span>
@@ -210,7 +210,7 @@ export default function SettingsNew() {
           </CardHeader>
 
           <form id="store-details-form" autoComplete="off" onSubmit={(event) => { event.preventDefault(); void handleSaveStore(); }}>
-            <CardContent className="space-y-6 p-4 sm:p-6">
+            <CardContent className="space-y-8 p-4 sm:p-6">
               <section className="space-y-4" aria-labelledby="business-profile-heading">
                 <div>
                   <h2 id="business-profile-heading" className="text-sm font-semibold">Business profile</h2>
@@ -246,7 +246,7 @@ export default function SettingsNew() {
                 </div>
               </section>
 
-              <section className="space-y-4 border-t border-border/70 pt-5" aria-labelledby="billing-details-heading">
+              <section className="space-y-4 border-t border-border/70 pt-6" aria-labelledby="billing-details-heading">
                 <div>
                   <h2 id="billing-details-heading" className="text-sm font-semibold">Contact & tax details</h2>
                   <p className="mt-1 text-xs text-muted-foreground">Used for billing and tax information.</p>
@@ -307,7 +307,7 @@ export default function SettingsNew() {
                 </div>
               </section>
 
-              <section className="space-y-4 border-t border-border/70 pt-5" aria-labelledby="store-location-heading">
+              <section className="space-y-4 border-t border-border/70 pt-6" aria-labelledby="store-location-heading">
                 <div>
                   <h2 id="store-location-heading" className="text-sm font-semibold">Store address</h2>
                   <p className="mt-1 text-xs text-muted-foreground">This address appears on your billing documents.</p>
@@ -326,7 +326,7 @@ export default function SettingsNew() {
               </section>
             </CardContent>
 
-            <CardFooter className="flex-col gap-3 border-t border-border/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <CardFooter className="flex-col gap-4 border-t border-border/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <p className="text-xs text-muted-foreground">Store details are applied to new billing documents.</p>
               <Button type="submit" form="store-details-form" disabled={isSaving} className="w-full sm:w-auto">
                 <Save className="h-4 w-4" aria-hidden="true" />
@@ -336,10 +336,10 @@ export default function SettingsNew() {
           </form>
         </Card>
 
-        <div className="space-y-5">
+        <div className="space-y-8">
           <Card className="border-border/80 shadow-sm">
-            <CardHeader className="p-4 sm:p-5">
-              <div className="flex items-center gap-3">
+            <CardHeader className="p-4 sm:p-6">
+              <div className="flex items-center gap-4">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Upload className="h-5 w-5" aria-hidden="true" />
                 </span>
@@ -349,7 +349,7 @@ export default function SettingsNew() {
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
+            <CardContent className="space-y-4 px-4 pb-4 sm:px-6 sm:pb-6">
               <div className="flex min-h-28 flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-muted/20 p-4 sm:flex-row">
                 {storeForm.logoUrl && !logoError ? (
                   <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-background">
@@ -378,8 +378,8 @@ export default function SettingsNew() {
           </Card>
 
           <Card className="border-border/80 shadow-sm">
-            <CardHeader className="p-4 sm:p-5">
-              <div className="flex items-center gap-3">
+            <CardHeader className="p-4 sm:p-6">
+              <div className="flex items-center gap-4">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 </span>
@@ -389,9 +389,9 @@ export default function SettingsNew() {
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
-              <div className="rounded-xl border border-border/70 bg-muted/20 p-3">
-                <div className="flex items-start gap-3">
+            <CardContent className="space-y-4 px-4 pb-4 sm:px-6 sm:pb-6">
+              <div className="rounded-xl border border-border/70 bg-muted/20 p-4">
+                <div className="flex items-start gap-4">
                   <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <p className="text-sm text-muted-foreground">
                     Change your password regularly and keep it private.

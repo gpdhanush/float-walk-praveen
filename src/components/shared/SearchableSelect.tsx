@@ -33,7 +33,7 @@ export function SearchableSelect({ value, options, placeholder, onChange, search
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <Button type="button" variant="outline" className={cn('mt-2 h-10 w-full justify-between rounded-[5px] border-border bg-field px-3 font-normal', !value && 'text-muted-foreground', className)}>
+        <Button type="button" variant="outline" className={cn('mt-2 h-10 w-full justify-between rounded-[5px] border-border bg-field px-4 font-normal', !value && 'text-muted-foreground', className)}>
           <span className="truncate">{value ? titleCase(value) : placeholder}</span>
           <ChevronsUpDown className="h-4 w-4 opacity-50" />
         </Button>

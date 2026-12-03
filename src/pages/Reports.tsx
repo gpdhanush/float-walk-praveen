@@ -65,7 +65,7 @@ export default function Reports() {
   ];
 
   return (
-    <div className="font-sans space-y-6 pb-8">
+    <div className="font-sans space-y-8 pb-8">
       <div>
         <div>
           <PageTitle>{t('reports', language)}</PageTitle>
@@ -74,7 +74,7 @@ export default function Reports() {
       </div>
 
       <Card className="rounded-[10px] border-border/80 shadow-sm">
-        <CardContent className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <CardTitle className="text-base">Filter reports</CardTitle>
             <CardDescription className="mt-1">Choose the dates used in the totals and tables below.</CardDescription>
@@ -87,18 +87,18 @@ export default function Reports() {
       </Card>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="rounded-[10px] border-emerald-200/70 bg-emerald-50/50 shadow-sm dark:border-emerald-900 dark:bg-emerald-950/20"><CardContent className="flex items-center justify-between p-5"><div><p className="text-sm font-medium text-muted-foreground">Sales</p><p className="mt-1 font-display text-2xl font-bold text-emerald-700 dark:text-emerald-400">₹{totalSales.toLocaleString('en-IN')}</p></div><div className="rounded-[5px] bg-emerald-100 p-3 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300"><TrendingUp className="h-5 w-5" /></div></CardContent></Card>
-        <Card className="rounded-[10px] border-rose-200/70 bg-rose-50/50 shadow-sm dark:border-rose-900 dark:bg-rose-950/20"><CardContent className="flex items-center justify-between p-5"><div><p className="text-sm font-medium text-muted-foreground">Expenses</p><p className="mt-1 font-display text-2xl font-bold text-rose-700 dark:text-rose-400">₹{totalExpenses.toLocaleString('en-IN')}</p></div><div className="rounded-[5px] bg-rose-100 p-3 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300"><TrendingDown className="h-5 w-5" /></div></CardContent></Card>
-        <Card className="rounded-[10px] border-sky-200/70 bg-sky-50/50 shadow-sm dark:border-sky-900 dark:bg-sky-950/20"><CardContent className="flex items-center justify-between p-5"><div><p className="text-sm font-medium text-muted-foreground">Net balance</p><p className={`mt-1 font-display text-2xl font-bold ${netTotal >= 0 ? 'text-sky-700 dark:text-sky-400' : 'text-rose-700 dark:text-rose-400'}`}>₹{netTotal.toLocaleString('en-IN')}</p></div><div className="rounded-[5px] bg-sky-100 p-3 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300"><WalletCards className="h-5 w-5" /></div></CardContent></Card>
+        <Card className="rounded-[10px] border-emerald-200/70 bg-emerald-50/50 shadow-sm dark:border-emerald-900 dark:bg-emerald-950/20"><CardContent className="flex items-center justify-between p-6"><div><p className="text-sm font-medium text-muted-foreground">Sales</p><p className="mt-1 font-display text-2xl font-bold text-emerald-700 dark:text-emerald-400">₹{totalSales.toLocaleString('en-IN')}</p></div><div className="rounded-[5px] bg-emerald-100 p-3 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300"><TrendingUp className="h-5 w-5" /></div></CardContent></Card>
+        <Card className="rounded-[10px] border-rose-200/70 bg-rose-50/50 shadow-sm dark:border-rose-900 dark:bg-rose-950/20"><CardContent className="flex items-center justify-between p-6"><div><p className="text-sm font-medium text-muted-foreground">Expenses</p><p className="mt-1 font-display text-2xl font-bold text-rose-700 dark:text-rose-400">₹{totalExpenses.toLocaleString('en-IN')}</p></div><div className="rounded-[5px] bg-rose-100 p-3 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300"><TrendingDown className="h-5 w-5" /></div></CardContent></Card>
+        <Card className="rounded-[10px] border-sky-200/70 bg-sky-50/50 shadow-sm dark:border-sky-900 dark:bg-sky-950/20"><CardContent className="flex items-center justify-between p-6"><div><p className="text-sm font-medium text-muted-foreground">Net balance</p><p className={`mt-1 font-display text-2xl font-bold ${netTotal >= 0 ? 'text-sky-700 dark:text-sky-400' : 'text-rose-700 dark:text-rose-400'}`}>₹{netTotal.toLocaleString('en-IN')}</p></div><div className="rounded-[5px] bg-sky-100 p-3 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300"><WalletCards className="h-5 w-5" /></div></CardContent></Card>
       </div>
 
       <Tabs defaultValue="sales" className="space-y-4">
-        <TabsList className="h-auto w-full justify-start gap-1 rounded-[8px] border border-border bg-muted/60 p-1 sm:w-fit">
+        <TabsList className="h-auto w-full justify-start gap-2 rounded-[8px] border border-border bg-muted/60 p-1 sm:w-fit">
           <TabsTrigger value="sales" className="gap-2 rounded-[5px] px-4 py-2 data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-sm"><Receipt className="h-4 w-4" />Sales<span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground data-[state=active]:bg-emerald-500 data-[state=active]:text-white">{filteredInvoices.length}</span></TabsTrigger>
           <TabsTrigger value="expenses" className="gap-2 rounded-[5px] px-4 py-2 data-[state=active]:bg-rose-600 data-[state=active]:text-white data-[state=active]:shadow-sm"><TrendingDown className="h-4 w-4" />Expenses<span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground data-[state=active]:bg-rose-500 data-[state=active]:text-white">{filteredExpenses.length}</span></TabsTrigger>
         </TabsList>
-        <TabsContent value="sales" className="mt-0"><Card className="rounded-[10px] border-border/80 shadow-sm"><CardContent className="p-5 sm:px-6"><DataTable data={filteredInvoices} columns={salesColumns} searchKeys={['invoiceNumber', 'customerName', 'status']} exportFileName="sales-report" /></CardContent></Card></TabsContent>
-        <TabsContent value="expenses" className="mt-0"><Card className="rounded-[10px] border-border/80 shadow-sm"><CardContent className="p-5 sm:px-6"><DataTable data={filteredExpenses} columns={expenseColumns} searchKeys={['category', 'description', 'date']} exportFileName="expenses-report" /></CardContent></Card></TabsContent>
+        <TabsContent value="sales" className="mt-0"><Card className="rounded-[10px] border-border/80 shadow-sm"><CardContent className="p-6 sm:px-6"><DataTable data={filteredInvoices} columns={salesColumns} searchKeys={['invoiceNumber', 'customerName', 'status']} exportFileName="sales-report" /></CardContent></Card></TabsContent>
+        <TabsContent value="expenses" className="mt-0"><Card className="rounded-[10px] border-border/80 shadow-sm"><CardContent className="p-6 sm:px-6"><DataTable data={filteredExpenses} columns={expenseColumns} searchKeys={['category', 'description', 'date']} exportFileName="expenses-report" /></CardContent></Card></TabsContent>
       </Tabs>
     </div>
   );

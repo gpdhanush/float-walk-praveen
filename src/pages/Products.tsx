@@ -88,7 +88,7 @@ export default function Products() {
   ];
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-8 pb-8">
       <div className="flex items-center justify-between">
         <PageTitle>
           {t("products", language)}
@@ -109,7 +109,7 @@ export default function Products() {
         exportFileName="products"
         defaultSortKey="sno"
         actions={(p: Product) => (
-          <div className="flex gap-1 justify-center">
+          <div className="flex gap-2 justify-center">
             <Button variant="ghost" size="icon" onClick={() => openEdit(p)}>
               <Pencil className="w-4 h-4" />
             </Button>

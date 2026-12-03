@@ -96,7 +96,7 @@ export default function Invoices() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-center justify-between">
         <PageTitle>{t('invoices', language)}</PageTitle>
         <Button onClick={() => navigate('/invoices/new')} size="sm">

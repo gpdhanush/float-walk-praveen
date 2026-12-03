@@ -85,7 +85,7 @@ export default function Expenses() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-center justify-between">
         <PageTitle>{t('expenses', language)}</PageTitle>
         <Button onClick={openNew} className="rounded-[5px]">Add Expense</Button>
@@ -93,7 +93,7 @@ export default function Expenses() {
 
       <DataTable data={active} columns={columns} searchKeys={['category', 'description']} exportFileName="expenses"
         actions={(e: Expense) => (
-          <div className="flex gap-1 justify-end">
+          <div className="flex gap-2 justify-end">
             <Button variant="ghost" size="icon" onClick={() => openEdit(e)}><Pencil className="w-4 h-4" /></Button>
             <Button variant="ghost" size="icon" aria-label="Delete expense" onClick={() => setDeleteId(e.id)} className="text-destructive hover:bg-destructive hover:text-destructive-foreground"><Trash2 className="w-4 h-4" /></Button>
           </div>

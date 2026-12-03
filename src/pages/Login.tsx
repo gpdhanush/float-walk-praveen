@@ -102,7 +102,7 @@ export default function Login() {
         </CardHeader>
 
         <CardContent>
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             {/* Email Field */}
             <div className="space-y-2">
               <Label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
@@ -152,7 +152,7 @@ export default function Login() {
             </div>
 
             {/* Remember Me Checkbox */}
-            <div className="flex items-center space-x-3 pt-2">
+            <div className="flex items-center space-x-4 pt-2">
               <div className="relative">
                 <input
                   type="checkbox"
@@ -184,7 +184,7 @@ export default function Login() {
 
             {/* Error Message */}
             {error && (
-              <div className="rounded-[12px] bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 p-3">
+              <div className="rounded-[12px] bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 p-4">
                 <p className="text-sm font-medium text-red-700 dark:text-red-400">
                   ⚠ {error}
                 </p>
@@ -208,7 +208,7 @@ export default function Login() {
             </Button>
 
             {/* Footer Link */}
-            <p className="text-center text-xs text-slate-500 dark:text-slate-400 pt-2 flex items-center justify-center gap-1">
+            <p className="text-center text-xs text-slate-500 dark:text-slate-400 pt-2 flex items-center justify-center gap-2">
               <Lock className="w-3.5 h-3.5" />
               Secure billing system for retail operations
             </p>
