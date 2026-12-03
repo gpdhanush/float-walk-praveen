@@ -38,7 +38,7 @@ const webLinks = [
 ];
 
 const sidebarLinkClass =
-  'sidebar-nav-link flex items-center gap-2 rounded-[10px] border-l-4 border-transparent px-2 text-[13px] font-medium text-slate-600 transition-colors duration-150 hover:bg-indigo-50 hover:text-indigo-700 dark:text-sidebar-foreground dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300';
+  'sidebar-nav-link flex items-center gap-2 rounded-[10px] border-r-4 border-transparent px-2 text-[13px] font-medium text-slate-600 transition-colors duration-150 hover:bg-indigo-50 hover:text-indigo-700 dark:text-sidebar-foreground dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300';
 
 function isSidebarLinkActive(pathname: string, route: string): boolean {
   if (route === '/') return pathname === route;
@@ -64,7 +64,7 @@ export function SimpleSidebar({ collapsed, onCollapsedChange }: { collapsed: boo
   return (
     <div className="relative">
       <aside className={cn('sidebar-sora fixed left-0 top-0 z-[50] h-dvh bg-card text-card-foreground flex flex-col border-r border-border transition-[width] duration-200', collapsed ? 'w-20' : 'w-64')}>
-        <div className={cn('relative h-12 border-b border-border flex items-center', collapsed ? 'justify-center px-2' : 'px-2')}>
+        <div className={cn('relative h-14 border-b border-border flex items-center', collapsed ? 'justify-center px-2' : 'px-2')}>
           <div className={cn('flex items-center gap-4', collapsed && 'justify-center')}>
             {fullLogoUrl && !logoError ? (
               <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center overflow-hidden flex-shrink-0 border-2 border-indigo-100 dark:bg-indigo-950/40 dark:border-indigo-800">

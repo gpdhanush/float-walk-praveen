@@ -1,7 +1,7 @@
 import { useAuthStore } from '@/stores/authStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useEffect, useState } from 'react';
-import { Moon, Sun, Maximize, Minimize, Palette, LogOut, ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Moon, Sun, Maximize, Minimize, Palette, LogOut, ChevronDown, PanelLeft, PanelLeftClose } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { applyThemeColor, themeColorOptions } from '@/lib/themeColors';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 export function AppHeader({ collapsed, onToggleSidebar }: { collapsed: boolean; onToggleSidebar: () => void }) {
   // Optimize store subscriptions
@@ -39,6 +40,8 @@ export function AppHeader({ collapsed, onToggleSidebar }: { collapsed: boolean; 
     }
   };
 
+  const sidebarToggleLabel = collapsed ? 'Show sidebar' : 'Hide sidebar';
+
   const handleThemeColorChange = async (color: string) => {
     try {
       // Apply color immediately
@@ -53,16 +56,21 @@ export function AppHeader({ collapsed, onToggleSidebar }: { collapsed: boolean; 
   return (
     <header className="sticky top-0 z-30 flex h-14 w-full items-center justify-between border-b border-border bg-background px-4 text-foreground">
       <div className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onToggleSidebar}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="text-muted-foreground hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300"
-        >
-          {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onToggleSidebar}
+              aria-label={sidebarToggleLabel}
+              aria-expanded={!collapsed}
+              className="text-muted-foreground hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300"
+            >
+              {collapsed ? <PanelLeft className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" className="z-[60]">{sidebarToggleLabel}</TooltipContent>
+        </Tooltip>
         <h3>Float Walk Admin Panel</h3>
       </div>
       <div className="flex items-center gap-2">

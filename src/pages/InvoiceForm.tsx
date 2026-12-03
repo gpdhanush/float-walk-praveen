@@ -126,14 +126,23 @@ export default function InvoiceForm() {
   // When customer ID changes, populate details
   useEffect(() => {
     if (!customerId) return;
-    const customer = activeCustomers.find(c => c.id === customerId);
+    const customer = customers.find(c => c.id === customerId && !c.deleted_at);
     if (customer) {
       setCustomerName(customer.name);
       setCustomerMobile(customer.mobile);
       setCustomerEmail(customer.email || '');
-      setCustomerAddress(customer.address || ''); // Ensure it's never undefined
+      setCustomerAddress(customer.address || '');
     }
-  }, [customerId, activeCustomers]);
+  }, [customerId, customers]);
+
+  const selectCustomer = (customer: (typeof activeCustomers)[number]) => {
+    setCustomerId(customer.id);
+    setCustomerName(customer.name);
+    setCustomerMobile(customer.mobile);
+    setCustomerEmail(customer.email || '');
+    setCustomerAddress(customer.address || '');
+    setCustomerSearchOpen(false);
+  };
 
   // Recalculate status when payment details change (only if user hasn't manually changed it)
   useEffect(() => {
@@ -341,7 +350,7 @@ export default function InvoiceForm() {
         
         console.log('[InvoiceForm] Creating invoice with', formattedItems.length, 'items');
         console.log('[InvoiceForm] Create data:', {
-          status,
+          status: effectiveStatus,
           type,
           date: invoiceDate,
           subtotal,
@@ -410,17 +419,17 @@ export default function InvoiceForm() {
                   <span className="text-xs font-medium">GST</span>
                 </div>
                 <Select value={status} onValueChange={(v: any) => { 
-                  setStatus(v); 
+                  setStatus(v);
                   setManualStatusChange(true); // Mark that user manually changed it
                 }}>
                     <SelectTrigger className="w-[130px]">
                         <SelectValue placeholder="Status" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="paid">Paid</SelectItem>
-                        <SelectItem value="partial">Partial</SelectItem>
-                        <SelectItem value="hold">Hold</SelectItem>
+                        <SelectItem value="pending" onPointerUp={() => setManualStatusChange(true)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') setManualStatusChange(true); }}>Pending</SelectItem>
+                        <SelectItem value="paid" onPointerUp={() => setManualStatusChange(true)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') setManualStatusChange(true); }}>Paid</SelectItem>
+                        <SelectItem value="partial" onPointerUp={() => setManualStatusChange(true)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') setManualStatusChange(true); }}>Partial</SelectItem>
+                        <SelectItem value="hold" onPointerUp={() => setManualStatusChange(true)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') setManualStatusChange(true); }}>Hold</SelectItem>
                     </SelectContent>
                 </Select>
                 <Select value={type} onValueChange={(v: any) => setType(v)}>
@@ -462,7 +471,13 @@ export default function InvoiceForm() {
                         }
                     }}
                     onFocus={() => setCustomerSearchOpen(true)}
-                    onBlur={() => setTimeout(() => setCustomerSearchOpen(false), 200)}
+                    onBlur={(event) => {
+                      const picker = event.currentTarget.parentElement;
+                      if (event.relatedTarget instanceof Node && picker?.contains(event.relatedTarget)) return;
+                      setTimeout(() => {
+                        if (!picker?.contains(document.activeElement)) setCustomerSearchOpen(false);
+                      }, 200);
+                    }}
                     onKeyDown={e => {
                       // Open dropdown on down arrow key
                       if (e.key === 'ArrowDown') {
@@ -484,42 +499,30 @@ export default function InvoiceForm() {
                         e.preventDefault();
                         const exactMatch = activeCustomers.find(c => c.mobile === customerMobile);
                         if (exactMatch) {
-                          setCustomerId(exactMatch.id);
-                          setCustomerName(exactMatch.name);
-                          setCustomerMobile(exactMatch.mobile);
-                          setCustomerEmail(exactMatch.email || '');
-                          setCustomerAddress(exactMatch.address);
-                          setCustomerSearchOpen(false);
+                          selectCustomer(exactMatch);
                         }
                       }
                     }}
                   />
                   {customerSearchOpen && customerMobile && (
-                      <div className="absolute z-50 w-full bg-white dark:bg-gray-800 text-popover-foreground shadow-lg rounded-[5px] border border-gray-200 dark:border-gray-700 mt-1 max-h-[200px] overflow-auto">
+                      <div role="listbox" aria-label="Customer suggestions" className="absolute z-50 w-full bg-white dark:bg-gray-800 text-popover-foreground shadow-lg rounded-[5px] border border-gray-200 dark:border-gray-700 mt-1 max-h-[200px] overflow-auto">
                           {activeCustomers.filter(c => c.mobile.includes(customerMobile)).length > 0 ? (
                               activeCustomers.filter(c => c.mobile.includes(customerMobile)).map((c, idx) => (
                                   <div 
                                     key={c.id}
                                     data-customer-item
+                                    role="option"
+                                    aria-selected={customerId === c.id}
                                     tabIndex={0}
                                     className="p-4 hover:bg-gray-100 dark:hover:bg-gray-700 focus:bg-gray-100 dark:focus:bg-gray-700 cursor-pointer text-sm flex justify-between items-center border-b last:border-0 outline-none"
+                                    onMouseDown={(event) => event.preventDefault()}
                                     onClick={() => {
-                                        setCustomerId(c.id);
-                                        setCustomerName(c.name);
-                                        setCustomerMobile(c.mobile);
-                                        setCustomerEmail(c.email || '');
-                                        setCustomerAddress(c.address);
-                                        setCustomerSearchOpen(false);
+                                        selectCustomer(c);
                                     }}
                                     onKeyDown={e => {
                                       if (e.key === 'Enter' || e.key === ' ') {
                                         e.preventDefault();
-                                        setCustomerId(c.id);
-                                        setCustomerName(c.name);
-                                        setCustomerMobile(c.mobile);
-                                        setCustomerEmail(c.email || '');
-                                        setCustomerAddress(c.address);
-                                        setCustomerSearchOpen(false);
+                                        selectCustomer(c);
                                       } else if (e.key === 'ArrowDown') {
                                         e.preventDefault();
                                         const next = e.currentTarget.nextElementSibling as HTMLElement;
