@@ -51,7 +51,7 @@ export function AppHeader({ collapsed, onToggleSidebar }: { collapsed: boolean; 
   };
 
   return (
-    <header className="sticky top-3 z-30 mx-3 flex h-14 items-center justify-between rounded-2xl border border-slate-400/70 bg-white/70 px-5 text-foreground shadow-[0_16px_45px_-28px_rgba(15,23,42,0.55)] backdrop-blur-2xl dark:border-white/10 dark:bg-slate-950/65 dark:text-sidebar-foreground">
+    <header className="sticky top-0 z-30 flex h-14 w-full items-center justify-between border-b border-border bg-background px-4 text-foreground">
       <div className="flex items-center gap-2 text-sm font-semibold tracking-tight">
         <Button
           variant="ghost"
@@ -59,7 +59,7 @@ export function AppHeader({ collapsed, onToggleSidebar }: { collapsed: boolean; 
           onClick={onToggleSidebar}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="text-foreground hover:bg-muted hover:text-foreground dark:text-sidebar-foreground dark:hover:bg-sidebar-accent dark:hover:text-sidebar-foreground"
+          className="text-muted-foreground hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300"
         >
           {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
         </Button>
@@ -72,7 +72,7 @@ export function AppHeader({ collapsed, onToggleSidebar }: { collapsed: boolean; 
           onClick={() => void toggleFullscreen()}
           aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
           title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-          className="text-foreground hover:text-foreground hover:bg-muted dark:text-sidebar-foreground dark:hover:text-sidebar-foreground dark:hover:bg-sidebar-accent"
+          className="text-muted-foreground hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300"
         >
           {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
         </Button>
@@ -80,7 +80,7 @@ export function AppHeader({ collapsed, onToggleSidebar }: { collapsed: boolean; 
           variant="ghost"
           size="icon"
           onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-          className="text-foreground hover:text-foreground hover:bg-muted dark:text-sidebar-foreground dark:hover:text-sidebar-foreground dark:hover:bg-sidebar-accent"
+          className="text-muted-foreground hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300"
         >
           {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
         </Button>
@@ -91,7 +91,7 @@ export function AppHeader({ collapsed, onToggleSidebar }: { collapsed: boolean; 
             <Button
               variant="ghost"
               size="icon"
-              className="text-foreground hover:text-foreground hover:bg-muted dark:text-sidebar-foreground dark:hover:text-sidebar-foreground dark:hover:bg-sidebar-accent"
+              className="text-muted-foreground hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300"
             >
               <Palette className="w-4 h-4" />
             </Button>
@@ -113,15 +113,15 @@ export function AppHeader({ collapsed, onToggleSidebar }: { collapsed: boolean; 
         {/* User Info */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="ml-2 flex items-center gap-2 rounded-[5px] px-2 py-1.5 text-left hover:bg-black/5 dark:hover:bg-white/10" aria-label="Open profile menu">
+            <button className="ml-2 flex items-center gap-2 rounded-[5px] px-2 py-1.5 text-left hover:bg-indigo-50 dark:hover:bg-indigo-950/30" aria-label="Open profile menu">
               <Avatar className="h-8 w-8">
-                <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
+                <AvatarFallback className="border border-indigo-100 bg-indigo-50 text-xs font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300">
                   {user?.name?.charAt(0)?.toUpperCase() || 'U'}
                 </AvatarFallback>
               </Avatar>
               <span className="hidden sm:block">
-                <span className="block text-sm font-medium text-foreground leading-tight dark:text-sidebar-foreground">{user?.name || 'User'}</span>
-                <span className="block text-xs text-muted-foreground capitalize leading-tight dark:text-sidebar-foreground/60">{user?.role || 'User'}</span>
+                <span className="block text-sm font-medium leading-tight">{user?.name || 'User'}</span>
+                <span className="block text-xs capitalize leading-tight text-muted-foreground">{user?.role || 'User'}</span>
               </span>
               <ChevronDown className="h-4 w-4 text-muted-foreground" />
             </button>

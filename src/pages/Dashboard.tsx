@@ -224,14 +224,14 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-        <div className="glass-card border-blue-600/70 bg-blue-50/50 p-5 transition-shadow hover:shadow-lg dark:border-blue-300 dark:bg-blue-950/20">
+        <div className="glass-card border-primary/30 bg-primary/5 p-5 transition-shadow hover:shadow-lg dark:border-primary/40 dark:bg-primary/10">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground font-medium">Today&apos;s Expense</p>
-              <p className="text-xl font-bold mt-1 text-blue-600 dark:text-blue-300">₹{(Number(stats.todayExpense) || 0).toLocaleString('en-IN')}</p>
+              <p className="text-xl font-bold mt-1 text-primary">₹{(Number(stats.todayExpense) || 0).toLocaleString('en-IN')}</p>
             </div>
-            <div className="w-12 h-12 rounded-[5px] bg-blue-500/10 dark:bg-blue-400/10 flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-blue-600 dark:text-blue-300" />
+            <div className="w-12 h-12 rounded-[5px] bg-primary/10 flex items-center justify-center">
+              <TrendingUp className="w-6 h-6 text-primary" />
             </div>
           </div>
         </div>

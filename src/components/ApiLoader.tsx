@@ -35,7 +35,7 @@ function ConcentricRingsLoader({ size = 120, showText = true, rings = 4, text = 
     canvas.height = size;
     const center = size / 2;
     const activeColor = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
-    const ringColor = activeColor ? `hsl(${activeColor})` : 'hsl(217 91% 45%)';
+    const ringColor = activeColor ? `hsl(${activeColor})` : 'hsl(231 55% 55%)';
     let time = 0;
 
     const animate = () => {

@@ -29,6 +29,16 @@ interface SettingsState extends StoreSettings {
   setLanguage: (lang: Language) => void;
 }
 
+function resolveThemeColor(
+  color: string | null | undefined,
+  availableColors: Record<string, unknown>,
+): string {
+  if (color === "blue500" || !color || !(color in availableColors)) {
+    return "softIndigo";
+  }
+  return color;
+}
+
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set, get) => ({
@@ -44,7 +54,7 @@ export const useSettingsStore = create<SettingsState>()(
       officePhone: "",
       taxNumber: "",
       theme: "light",
-      themeColor: "blue500",
+      themeColor: "softIndigo",
       language: "en",
       isLoaded: false,
 
@@ -68,6 +78,8 @@ export const useSettingsStore = create<SettingsState>()(
           console.log("Fetching user profile with settings...");
           const data = await userService.getProfile();
           console.log("User profile fetched successfully");
+          const { applyThemeColor, themeColors } = await import("@/lib/themeColors");
+          const themeColor = resolveThemeColor(data.themeColor, themeColors);
 
           set({
             storeName: data.storeName || "FootWear Pro",
@@ -82,7 +94,7 @@ export const useSettingsStore = create<SettingsState>()(
             gstNumber: data.gstNumber || "",
             logoUrl: data.logoUrl || "",
             theme: data.theme || "light",
-            themeColor: data.themeColor && data.themeColor in (await import("@/lib/themeColors")).themeColors ? data.themeColor : "blue500",
+            themeColor,
             language: data.language || "en",
             isLoaded: true,
           });
@@ -95,8 +107,7 @@ export const useSettingsStore = create<SettingsState>()(
           }
 
           // Apply theme color
-          const { applyThemeColor } = await import("@/lib/themeColors");
-          applyThemeColor(data.themeColor || "blue500", data.theme || "light");
+          applyThemeColor(themeColor, data.theme || "light");
         } catch (error: any) {
           console.error("Failed to fetch settings:", error);
           console.error("Error details:", error?.message || error);
@@ -124,6 +135,8 @@ export const useSettingsStore = create<SettingsState>()(
             themeColor: settings.themeColor,
             language: settings.language,
           });
+          const { applyThemeColor, themeColors } = await import("@/lib/themeColors");
+          const themeColor = resolveThemeColor(data.themeColor, themeColors);
 
           console.log(
             "[settingsStore] updateProfile response, logoUrl length:",
@@ -143,7 +156,7 @@ export const useSettingsStore = create<SettingsState>()(
             gstNumber: data.gstNumber || "",
             logoUrl: data.logoUrl || "",
             theme: data.theme || "light",
-            themeColor: data.themeColor && data.themeColor in (await import("@/lib/themeColors")).themeColors ? data.themeColor : "blue500",
+            themeColor,
             language: data.language || "en",
           });
 
@@ -163,9 +176,8 @@ export const useSettingsStore = create<SettingsState>()(
 
           // Apply theme color if changed
           if (settings.themeColor) {
-            const { applyThemeColor } = await import("@/lib/themeColors");
             const currentTheme = settings.theme || get().theme;
-            applyThemeColor(settings.themeColor, currentTheme);
+            applyThemeColor(resolveThemeColor(settings.themeColor, themeColors), currentTheme);
           }
         } catch (error) {
           console.error("Failed to update settings:", error);

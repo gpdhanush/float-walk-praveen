@@ -576,7 +576,7 @@ export default function InvoiceForm() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <Label className="text-base font-semibold">Items</Label>
-                <Button type="button" size="sm" onClick={addItem} className="rounded-[5px] bg-primary text-primary-foreground shadow-none hover:bg-primary/90">Add Item</Button>
+                <Button type="button" size="sm" onClick={addItem}>Add Item</Button>
               </div>
               <div className="grid grid-cols-12 gap-3 text-xs font-medium text-muted-foreground px-2">
                 <div className="col-span-4">Items</div>

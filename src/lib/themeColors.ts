@@ -1,15 +1,24 @@
-const materialColor = (light: string, dark: string) => ({
-  light: { primary: light, primaryForeground: '0 0% 100%' },
-  dark: { primary: dark, primaryForeground: '0 0% 100%' },
+const materialColor = (
+  light: string,
+  dark: string,
+  lightForeground = '0 0% 100%',
+  lightRing = light,
+) => ({
+  light: { primary: light, primaryForeground: lightForeground, ring: lightRing },
+  dark: { primary: dark, primaryForeground: '0 0% 100%', ring: dark },
 });
 
+const softIndigo = materialColor('242 41% 58%', '242 41% 58%');
+
 export const themeColors = {
-  blue500: materialColor('217 91% 45%', '217 91% 60%'),
+  // Existing profiles persist this key; keep it as an alias for the new default.
+  blue500: softIndigo,
+  softIndigo,
   red500: materialColor('0 74% 50%', '0 84% 62%'),
   pink500: materialColor('340 82% 52%', '340 82% 65%'),
   purple500: materialColor('270 70% 50%', '270 80% 65%'),
   deepPurple500: materialColor('255 65% 50%', '255 80% 66%'),
-  indigo500: materialColor('231 65% 55%', '231 85% 68%'),
+  indigo500: materialColor('231 65% 55%', '231 75% 55%'),
   cyan500: materialColor('192 75% 42%', '192 85% 58%'),
   teal500: materialColor('174 80% 36%', '174 75% 55%'),
   green500: materialColor('145 63% 42%', '145 70% 58%'),
@@ -36,17 +45,17 @@ export function applyThemeColor(color: string, theme: 'light' | 'dark') {
   root.style.setProperty('--sidebar-primary-foreground', selectedColors.primaryForeground);
   
   // Update ring colors to match
-  root.style.setProperty('--ring', selectedColors.primary);
-  root.style.setProperty('--sidebar-ring', selectedColors.primary);
+  root.style.setProperty('--ring', selectedColors.ring);
+  root.style.setProperty('--sidebar-ring', selectedColors.ring);
 }
 
 export const themeColorOptions = [
-  { name: 'Blue 500', value: 'blue500', color: 'bg-blue-500' },
+  { name: 'Soft Indigo', value: 'softIndigo', color: 'bg-[hsl(242_41%_58%)]' },
   { name: 'Red 500', value: 'red500', color: 'bg-red-500' },
   { name: 'Pink 500', value: 'pink500', color: 'bg-pink-500' },
   { name: 'Purple 500', value: 'purple500', color: 'bg-purple-500' },
   { name: 'Deep Purple 500', value: 'deepPurple500', color: 'bg-violet-500' },
-  { name: 'Indigo 500', value: 'indigo500', color: 'bg-indigo-500' },
+  { name: 'Indigo 500', value: 'indigo500', color: 'bg-indigo-600' },
   { name: 'Cyan 500', value: 'cyan500', color: 'bg-cyan-500' },
   { name: 'Teal 500', value: 'teal500', color: 'bg-teal-500' },
   { name: 'Green 500', value: 'green500', color: 'bg-green-500' },

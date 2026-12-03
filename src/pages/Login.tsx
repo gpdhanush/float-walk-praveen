@@ -74,14 +74,14 @@ export default function Login() {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background decorative elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse delay-700"></div>
       </div>
 
       <Card className="w-full max-w-md shadow-2xl border-0 backdrop-blur-sm bg-white/95 dark:bg-slate-950/95 relative z-10 rounded-[5px]">
         <CardHeader className="text-center pb-6 space-y-4">
           {/* Logo Container with enhanced styling */}
-          <div className="mx-auto w-24 h-24 rounded-[20px] bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center shadow-lg">
+          <div className="mx-auto w-24 h-24 rounded-[20px] bg-gradient-to-br from-indigo-500/20 to-purple-500/20 flex items-center justify-center shadow-lg">
             <div className="w-20 h-20 rounded-[16px] bg-white dark:bg-slate-900 flex items-center justify-center">
               <img 
                 src="/logo.png" 
@@ -92,7 +92,7 @@ export default function Login() {
           </div>
           
           <div className="space-y-2">
-            <CardTitle className="font-display text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            <CardTitle className="font-display text-3xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
               Float Walk
             </CardTitle>
             <CardDescription className="text-base text-slate-600 dark:text-slate-400">
@@ -116,7 +116,7 @@ export default function Login() {
                 autoComplete="email" 
                 disabled={isLoading}
                 aria-invalid={!!fieldErrors.email}
-                className={`rounded-[5px] border-slate-200 dark:border-slate-700 bg-transparent h-11 text-sm ${fieldErrors.email ? 'border-destructive focus-visible:ring-destructive' : 'focus:ring-blue-500 focus:border-transparent'}`}
+                className={`rounded-[5px] border-slate-200 dark:border-slate-700 bg-transparent h-11 text-sm ${fieldErrors.email ? 'border-destructive focus-visible:ring-destructive' : 'focus-visible:ring-ring'}`}
               />
               {fieldErrors.email && <p className="text-sm text-destructive">{fieldErrors.email}</p>}
             </div>
@@ -137,7 +137,7 @@ export default function Login() {
                   autoComplete="current-password"
                   disabled={isLoading}
                   aria-invalid={!!fieldErrors.password}
-                  className={`rounded-[5px] border-slate-200 dark:border-slate-700 bg-transparent h-11 pr-11 text-sm ${fieldErrors.password ? 'border-destructive focus-visible:ring-destructive' : 'focus:ring-blue-500 focus:border-transparent'}`}
+                  className={`rounded-[5px] border-slate-200 dark:border-slate-700 bg-transparent h-11 pr-11 text-sm ${fieldErrors.password ? 'border-destructive focus-visible:ring-destructive' : 'focus-visible:ring-ring'}`}
                 />
                 <button 
                   type="button" 
@@ -167,9 +167,9 @@ export default function Login() {
                   className="flex items-center cursor-pointer group"
                 >
                   <div className={`w-5 h-5 rounded-[6px] border-2 transition-all flex items-center justify-center ${
-                    rememberMe 
-                      ? 'bg-blue-500 border-blue-500' 
-                      : 'border-slate-300 dark:border-slate-600 group-hover:border-blue-400'
+                    rememberMe
+                      ? 'bg-primary border-primary'
+                      : 'border-slate-300 dark:border-slate-600 group-hover:border-primary'
                   }`}>
                     {rememberMe && (
                       <Check className="w-4 h-4 text-white" />
@@ -195,7 +195,7 @@ export default function Login() {
             <Button 
               type="submit" 
               disabled={isLoading}
-              className="w-full rounded-[5px] h-11 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 text-base mt-6"
+              className="w-full rounded-[5px] h-11 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-lg hover:shadow-xl transition-all duration-200 text-base mt-6"
             >
               {isLoading ? (
                 <span className="flex items-center gap-2">

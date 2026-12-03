@@ -37,6 +37,17 @@ const webLinks = [
   { to: '/web-settings/store-status', icon: Store, label: 'Store status' },
 ];
 
+const sidebarLinkClass =
+  'sidebar-nav-link flex items-center gap-2 rounded-[10px] border-l-4 border-transparent px-2.5 text-[13px] font-medium text-slate-600 transition-colors duration-150 hover:bg-indigo-50 hover:text-indigo-700 dark:text-sidebar-foreground dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300';
+
+function isSidebarLinkActive(pathname: string, route: string): boolean {
+  if (route === '/') return pathname === route;
+
+  return pathname === route
+    || pathname.startsWith(`${route}/`)
+    || (route === '/invoices' && pathname.startsWith('/invoice/'));
+}
+
 export function SimpleSidebar({ collapsed, onCollapsedChange }: { collapsed: boolean; onCollapsedChange: (collapsed: boolean) => void }) {
   const user = useAuthStore(s => s.user);
   const storeName = useSettingsStore(s => s.storeName);
@@ -52,11 +63,11 @@ export function SimpleSidebar({ collapsed, onCollapsedChange }: { collapsed: boo
 
   return (
     <div className="relative">
-      <aside className={cn('sidebar-sora fixed left-3 top-3 z-[50] h-[calc(100vh-1.5rem)] bg-white/70 text-foreground flex flex-col rounded-3xl border border-white/70 shadow-[0_20px_60px_-30px_rgba(15,23,42,0.45)] backdrop-blur-2xl transition-[width] duration-200 dark:border-white/10 dark:bg-slate-950/65 dark:text-sidebar-foreground', collapsed ? 'w-20' : 'w-64')}>
-        <div className={cn('relative h-14 border-b border-black/5 flex items-center dark:border-white/10', collapsed ? 'justify-center px-3' : 'px-3')}>
+      <aside className={cn('sidebar-sora fixed left-0 top-0 z-[50] h-dvh bg-card text-card-foreground flex flex-col border-r border-border transition-[width] duration-200', collapsed ? 'w-20' : 'w-64')}>
+        <div className={cn('relative h-12 border-b border-border flex items-center', collapsed ? 'justify-center px-2.5' : 'px-2.5')}>
           <div className={cn('flex items-center gap-3', collapsed && 'justify-center')}>
             {fullLogoUrl && !logoError ? (
-              <div className="w-10 h-10 rounded-full bg-sidebar-primary flex items-center justify-center overflow-hidden flex-shrink-0 border-2 border-sidebar-border">
+              <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center overflow-hidden flex-shrink-0 border-2 border-indigo-100 dark:bg-indigo-950/40 dark:border-indigo-800">
                 <img 
                   src={fullLogoUrl} 
                   alt="Logo" 
@@ -68,24 +79,22 @@ export function SimpleSidebar({ collapsed, onCollapsedChange }: { collapsed: boo
                 />
               </div>
             ) : (
-              <div className="w-10 h-10 rounded-full bg-sidebar-primary flex items-center justify-center overflow-hidden flex-shrink-0 border-2 border-sidebar-border">
-                <span className="text-lg font-bold text-sidebar-primary-foreground">
+              <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center overflow-hidden flex-shrink-0 border-2 border-indigo-100 dark:bg-indigo-950/40 dark:border-indigo-800">
+                <span className="text-base font-bold text-indigo-700 dark:text-indigo-300">
                   {storeName?.charAt(0)?.toUpperCase() || 'S'}
                 </span>
               </div>
             )}
             <div className={cn('min-w-0 flex-1', collapsed && 'hidden')}>
-              <h1 className="truncate font-display font-bold text-base text-foreground leading-tight dark:text-sidebar-accent-foreground">{storeName}</h1>
+              <h1 className="truncate font-display font-bold text-sm text-foreground leading-tight">{storeName}</h1>
               {/* <p className="text-xs text-muted-foreground dark:text-sidebar-foreground/60">FloatWalk Admin</p> */}
             </div>
           </div>
         </div>
 
-        <nav className={cn('flex-1 space-y-2 overflow-y-auto', collapsed ? 'p-2.5' : 'p-3')}>
+        <nav className={cn('sidebar-nav flex-1 space-y-0.5 overflow-y-auto', collapsed ? 'p-1.5' : 'p-2')}>
           {links.map(link => {
-            const isActive = link.to === '/' 
-              ? pathname === '/'
-              : pathname.startsWith(link.to);
+            const isActive = isSidebarLinkActive(pathname, link.to);
             
             return (
               <Link
@@ -95,11 +104,11 @@ export function SimpleSidebar({ collapsed, onCollapsedChange }: { collapsed: boo
                 aria-label={collapsed ? t(link.label, language) : undefined}
                 title={collapsed ? t(link.label, language) : undefined}
                 className={cn(
-                  'flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150',
+                  sidebarLinkClass,
                   collapsed && 'justify-center px-2',
                   isActive
-                    ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm'
-                    : 'text-foreground/70 hover:bg-muted hover:text-foreground dark:text-sidebar-foreground/70 dark:hover:bg-sidebar-accent dark:hover:text-sidebar-accent-foreground'
+                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-950/30 dark:text-indigo-300'
+                    : undefined
                 )}
               >
                 <link.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -107,12 +116,12 @@ export function SimpleSidebar({ collapsed, onCollapsedChange }: { collapsed: boo
               </Link>
             );
           })}
-          {user?.role === 'admin' && <div className="mt-3 border-t border-black/5 pt-3 dark:border-white/10">
-            {!collapsed && <div className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground dark:text-sidebar-foreground/50">Web</div>}
-            <div className="space-y-2">
+          {user?.role === 'admin' && <div className="mt-2 border-t border-border pt-2">
+            {!collapsed && <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Web</div>}
+            <div className="space-y-0.5">
             {webLinks.map((link) => {
-              const isActive = pathname === link.to;
-              return <Link key={link.to} to={link.to} aria-current={isActive ? 'page' : undefined} aria-label={collapsed ? link.label : undefined} title={collapsed ? link.label : undefined} className={cn('flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150', collapsed && 'justify-center px-2', isActive ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm' : 'text-foreground/70 hover:bg-black/5 hover:text-foreground dark:text-sidebar-foreground/70 dark:hover:bg-white/10 dark:hover:text-sidebar-accent-foreground')}><link.icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span className={collapsed ? 'hidden' : undefined}>{link.label}</span></Link>;
+              const isActive = isSidebarLinkActive(pathname, link.to);
+              return <Link key={link.to} to={link.to} aria-current={isActive ? 'page' : undefined} aria-label={collapsed ? link.label : undefined} title={collapsed ? link.label : undefined} className={cn(sidebarLinkClass, collapsed && 'justify-center px-2', isActive && 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-950/30 dark:text-indigo-300')}><link.icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span className={collapsed ? 'hidden' : undefined}>{link.label}</span></Link>;
             })}
             </div>
           </div>}

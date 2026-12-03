@@ -99,7 +99,7 @@ export default function Invoices() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <PageTitle>{t('invoices', language)}</PageTitle>
-        <Button onClick={() => navigate('/invoices/new')} size="sm" className="rounded-[5px] bg-primary text-primary-foreground shadow-none hover:bg-primary/90">
+        <Button onClick={() => navigate('/invoices/new')} size="sm">
           {t('new_invoice', language)}
         </Button>
       </div>

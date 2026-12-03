@@ -61,7 +61,7 @@ export default function Customers() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <PageTitle>{t('customers', language)}</PageTitle>
-        <Button onClick={openNew} size="sm" className="rounded-[5px] bg-primary text-primary-foreground shadow-none hover:bg-primary/90">
+        <Button onClick={openNew} size="sm">
           {t('new_customer', language)}
         </Button>
       </div>
