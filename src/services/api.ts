@@ -4,7 +4,16 @@ import { useLoadingStore } from '@/stores/loadingStore';
 export const API_URL = import.meta.env.VITE_API_URL;
 
 let isRefreshing = false;
+let isRedirectingToLogin = false;
 let failedQueue: Array<{ resolve: (value?: any) => void; reject: (reason?: any) => void }> = [];
+
+export const expireSession = () => {
+  if (isRedirectingToLogin) return;
+  isRedirectingToLogin = true;
+  useAuthStore.getState().logout();
+  localStorage.removeItem('auth-store');
+  window.location.replace('/login');
+};
 
 const processQueue = (error: any = null) => {
   failedQueue.forEach(prom => {
@@ -113,8 +122,7 @@ async function handleResponse(response: Response, retryFn?: () => Promise<Respon
         } else {
           processQueue(new Error('Token refresh failed'));
           isRefreshing = false;
-          // Use store logout for clean state cleanup
-          useAuthStore.getState().logout();
+          expireSession();
           throw new Error('Session expired. Please login again.');
         }
       } catch (error) {
@@ -131,6 +139,9 @@ async function handleResponse(response: Response, retryFn?: () => Promise<Respon
   }
 
   if (!response.ok) {
+    if (response.status === 401) {
+      expireSession();
+    }
     const error = await response.json().catch(() => ({ message: 'An error occurred' }));
     throw new Error(error.message || response.statusText);
   }

@@ -1,4 +1,4 @@
-import { api } from './api';
+import { api, expireSession } from './api';
 import { useLoadingStore } from '@/stores/loadingStore';
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -33,6 +33,7 @@ export const uploadService = {
       });
 
       if (!response.ok) {
+        if (response.status === 401) expireSession();
         const error = await response.json().catch(() => ({ error: `HTTP ${response.status}` }));
         console.error('[uploadService] Upload failed:', error);
         throw new Error(error.error || error.message || 'Upload failed');
@@ -63,6 +64,7 @@ export const uploadService = {
       body: formData,
     });
     if (!response.ok) {
+      if (response.status === 401) expireSession();
       const error = await response.json().catch(() => ({ message: 'Gallery upload failed' }));
       throw new Error(error.error || error.message || 'Gallery upload failed');
     }
