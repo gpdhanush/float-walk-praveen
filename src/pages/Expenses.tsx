@@ -95,7 +95,7 @@ export default function Expenses() {
         actions={(e: Expense) => (
           <div className="flex gap-1 justify-end">
             <Button variant="ghost" size="icon" onClick={() => openEdit(e)}><Pencil className="w-4 h-4" /></Button>
-            <Button variant="ghost" size="icon" aria-label="Delete expense" onClick={() => setDeleteId(e.id)} className="text-muted-foreground hover:bg-red-600 hover:text-white"><Trash2 className="w-4 h-4" /></Button>
+            <Button variant="ghost" size="icon" aria-label="Delete expense" onClick={() => setDeleteId(e.id)} className="text-destructive hover:bg-destructive hover:text-destructive-foreground"><Trash2 className="w-4 h-4" /></Button>
           </div>
         )}
       />

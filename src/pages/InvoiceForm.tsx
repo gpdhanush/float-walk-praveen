@@ -249,14 +249,20 @@ export default function InvoiceForm() {
 
     // Create the customer when the selected ID does not match the entered mobile.
     if (!finalCustomerId) {
-      const newId = await addCustomer({
-        name: normalizedName,
-        mobile: normalizedMobile,
-        address: customerAddress,
-        email: '',
-        notes: ''
-      });
-      if (newId) finalCustomerId = newId;
+      try {
+        const newId = await addCustomer({
+          name: normalizedName,
+          mobile: normalizedMobile,
+          address: customerAddress,
+          email: '',
+          notes: ''
+        });
+        if (newId) finalCustomerId = newId;
+      } catch (error) {
+        console.error('Failed to create customer for invoice:', error);
+        toast.error(error instanceof Error ? error.message : 'Failed to create customer');
+        return;
+      }
     }
     if (!finalCustomerId) {
       toast.error('Could not create or find this customer');

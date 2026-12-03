@@ -82,6 +82,8 @@ interface DataState {
 
   // Actions
   fetchData: () => Promise<void>;
+  fetchCustomers: () => Promise<void>;
+  fetchInvoices: () => Promise<void>;
 
   // Customers
   addCustomer: (c: Omit<Customer, 'id' | 'created_at' | 'deleted_at'>) => Promise<string | null>;
@@ -172,6 +174,45 @@ export const useDataStore = create<DataState>((set, get) => ({
     }
   },
 
+  fetchInvoices: async () => {
+    const response = await api.get('/invoices?limit=100');
+    const invoices = Array.isArray(response?.data)
+      ? response.data
+      : Array.isArray(response)
+        ? response
+        : null;
+
+    if (!invoices) {
+      throw new Error('Invoice list response was invalid');
+    }
+
+    set({ invoices });
+  },
+
+  fetchCustomers: async () => {
+    const response = await api.get('/customers?limit=100');
+    const customers = Array.isArray(response?.data)
+      ? response.data
+      : Array.isArray(response)
+        ? response
+        : null;
+
+    if (!customers) {
+      throw new Error('Customer list response was invalid');
+    }
+
+    set({
+      customers: customers
+        .map((customer: Customer & { createdAt?: string | Date; deletedAt?: string | null }) => ({
+          ...customer,
+          id: String(customer.id),
+          created_at: String(customer.created_at ?? customer.createdAt ?? ''),
+          deleted_at: customer.deleted_at ?? customer.deletedAt ?? null,
+        }))
+        .filter((customer: Customer) => !customer.deleted_at),
+    });
+  },
+
   addCustomer: async (c, excludeId?: string) => {
     try {
       const existing = get().customers.find(x => x.mobile === c.mobile && !x.deleted_at && x.id !== excludeId);
@@ -199,7 +240,7 @@ export const useDataStore = create<DataState>((set, get) => ({
       return data.id;
     } catch (e) {
       console.error(e);
-      return null;
+      throw e;
     }
   },
   updateCustomer: async (id, c) => {
@@ -211,7 +252,7 @@ export const useDataStore = create<DataState>((set, get) => ({
   deleteCustomer: async (id) => {
     await api.delete(`/customers/${id}`);
     set(s => ({
-      customers: s.customers.map(x => x.id === id ? { ...x, deleted_at: new Date().toISOString() } : x)
+      customers: s.customers.filter(customer => String(customer.id) !== String(id))
     }));
   },
 

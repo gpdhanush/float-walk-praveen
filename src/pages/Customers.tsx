@@ -6,16 +6,24 @@ import { Button } from '@/components/ui/button';
 import { Pencil, Trash2 } from 'lucide-react';
 import { toast } from '../components/ui/sonner';
 import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { PageTitle } from '@/components/shared/PageTitle';
 
 export default function Customers() {
-  const { customers, deleteCustomer } = useDataStore();
+  const { customers, deleteCustomer, fetchCustomers } = useDataStore();
   const { language } = useSettingsStore();
   const navigate = useNavigate();
 
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchCustomers().catch((error: unknown) => {
+      console.error('Failed to refresh customers:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to load customers');
+    });
+  }, [fetchCustomers]);
+
   const activeCustomers = customers
     .filter(c => !c.deleted_at)
     .sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0));
@@ -28,10 +36,16 @@ export default function Customers() {
     navigate(`/customers/edit/${c.id}`);
   };
 
-  const handleDelete = () => {
-    if (deleteId) {
-      deleteCustomer(deleteId);
+  const handleDelete = async () => {
+    if (!deleteId) return;
+
+    try {
+      await deleteCustomer(deleteId);
       toast.success('Customer deleted');
+    } catch (error) {
+      console.error('Failed to delete customer:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to delete customer');
+    } finally {
       setDeleteId(null);
     }
   };

@@ -11,8 +11,8 @@ export class CustomerRepository implements ICustomerRepository {
   async create(data: Omit<Customer, 'createdAt' | 'updatedAt' | 'deletedAt'>): Promise<Customer> {
     const id = data.id ?? randomUUID();
     await pool.execute(
-      `INSERT INTO customers (id, name, mobile, whatsapp, alt_contact, email, gender, address, notes)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO customers (id, name, mobile, whatsapp, alt_contact, email, gender, address, notes, deleted_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
       [
         id,
         data.name,
@@ -34,7 +34,7 @@ export class CustomerRepository implements ICustomerRepository {
 
   async findById(id: string): Promise<Customer | null> {
     const rows = await selectRows<Record<string, unknown>>(
-      'SELECT * FROM customers WHERE id = ?',
+      'SELECT * FROM customers WHERE id = ? AND deleted_at IS NULL',
       [id]
     );
     if (!rows.length) return null;
@@ -56,7 +56,7 @@ export class CustomerRepository implements ICustomerRepository {
   async findMany(filter: FindCustomersFilter): Promise<{ customers: Customer[]; total: number }> {
     const limit = Math.min(filter.limit ?? 10, 100);
     const offset = filter.offset ?? 0;
-    let where = 'WHERE 1=1';
+    let where = 'WHERE deleted_at IS NULL';
     const params: unknown[] = [];
 
     if (filter.search) {
@@ -100,14 +100,17 @@ export class CustomerRepository implements ICustomerRepository {
     if (fields.length === 0) return this.findById(id);
     values.push(id);
     await pool.execute(
-      `UPDATE customers SET ${fields.join(', ')} WHERE id = ?`,
+      `UPDATE customers SET ${fields.join(', ')} WHERE id = ? AND deleted_at IS NULL`,
       values
     );
     return this.findById(id);
   }
 
   async softDelete(id: string): Promise<boolean> {
-    const [result] = await pool.execute('DELETE FROM customers WHERE id = ?', [id]);
+    const [result] = await pool.execute(
+      'UPDATE customers SET deleted_at = NOW(3) WHERE id = ? AND deleted_at IS NULL',
+      [id]
+    );
     return ((result as unknown) as { affectedRows: number }).affectedRows > 0;
   }
 }

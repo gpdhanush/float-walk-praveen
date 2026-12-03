@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '../components/ui/sonner';
-import { Eye, EyeOff, Store, Lock, Upload } from 'lucide-react';
+import { Eye, EyeOff, Store, Lock, Upload, Save, ShieldCheck } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ImageCropDialog } from '@/components/shared/ImageCropDialog';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
@@ -185,178 +185,240 @@ export default function SettingsNew() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageTitle>Settings</PageTitle>
+    <div className="mx-auto max-w-7xl space-y-6">
+      <header className="space-y-2">
+        <PageTitle>Settings</PageTitle>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Manage the store details shown on invoices, receipts, and customer documents.
+        </p>
+      </header>
 
-      <div className="grid grid-cols-1 gap-6">
-        {/* Store Details - wide */}
-        <div>
-          <Card className="shadow-md">
-            <CardHeader className="border-b border-border/70 bg-muted/20">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.8fr)]">
+        <Card className="overflow-hidden border-border/80 shadow-sm">
+          <CardHeader className="border-b border-border/70 bg-muted/20 p-4 sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Store className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <CardTitle className="text-lg">Store profile</CardTitle>
+                <CardDescription className="mt-1">
+                  Business identity and billing information.
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+
+          <form id="store-details-form" autoComplete="off" onSubmit={(event) => { event.preventDefault(); void handleSaveStore(); }}>
+            <CardContent className="space-y-6 p-4 sm:p-6">
+              <section className="space-y-4" aria-labelledby="business-profile-heading">
                 <div>
-                  <CardTitle className="flex items-center gap-2 text-xl">
-                    <Store className="w-5 h-5" />
-                    Update Store Details
-                  </CardTitle>
-                  <CardDescription className="mt-1 max-w-2xl">Manage the store information used throughout your billing documents.</CardDescription>
+                  <h2 id="business-profile-heading" className="text-sm font-semibold">Business profile</h2>
+                  <p className="mt-1 text-xs text-muted-foreground">Basic information for your store.</p>
                 </div>
-                <Button type="button" onClick={() => setIsPasswordDialogOpen(true)} className="shrink-0 rounded-[5px] bg-primary text-primary-foreground hover:bg-primary/90">
-                  <Lock className="h-4 w-4" />
-                  Change Password
-                </Button>
-              </div>
-            </CardHeader>
-            <form id="store-details-form" onSubmit={(event) => { event.preventDefault(); void handleSaveStore(); }}>
-            <CardContent className="space-y-6 p-6">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <div className="space-y-2">
-                  <Label className="font-semibold">Store Name <span className="text-destructive">*</span></Label>
-                  <Input 
-                    value={storeForm.storeName} 
-                    onChange={e => { setStoreForm({ ...storeForm, storeName: e.target.value }); setStoreErrors(errors => ({ ...errors, storeName: '' })); }}
-                    placeholder="Enter store name"
-                    className="bg-transparent"
-                    aria-invalid={!!storeErrors.storeName}
-                  />
-                  {storeErrors.storeName && <p className="text-xs text-destructive">{storeErrors.storeName}</p>}
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="space-y-2">
+                    <Label className="font-medium">Store Name <span className="text-destructive">*</span></Label>
+                    <Input
+                      value={storeForm.storeName}
+                      onChange={e => { setStoreForm({ ...storeForm, storeName: e.target.value }); setStoreErrors(errors => ({ ...errors, storeName: '' })); }}
+                      placeholder="Enter store name"
+                      aria-invalid={!!storeErrors.storeName}
+                    />
+                    {storeErrors.storeName && <p className="text-xs text-destructive">{storeErrors.storeName}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="font-medium">Owner Name <span className="text-destructive">*</span></Label>
+                    <Input
+                      value={storeForm.ownerName}
+                      onChange={e => { setStoreForm({ ...storeForm, ownerName: e.target.value }); setStoreErrors(errors => ({ ...errors, ownerName: '' })); }}
+                      placeholder="Enter owner name"
+                      aria-invalid={!!storeErrors.ownerName}
+                    />
+                    {storeErrors.ownerName && <p className="text-xs text-destructive">{storeErrors.ownerName}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="font-medium">Account Email</Label>
+                    <Input value={user?.email || ''} disabled className="bg-muted/50" />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label className="font-semibold">Owner Name / Full Name <span className="text-destructive">*</span></Label>
-                  <Input 
-                    value={storeForm.ownerName} 
-                    onChange={e => { setStoreForm({ ...storeForm, ownerName: e.target.value }); setStoreErrors(errors => ({ ...errors, ownerName: '' })); }}
-                    placeholder="Enter owner name"
-                    className="bg-transparent"
-                    aria-invalid={!!storeErrors.ownerName}
-                  />
-                  {storeErrors.ownerName && <p className="text-xs text-destructive">{storeErrors.ownerName}</p>}
-                </div>
-                <div className="space-y-2">
-                  <Label className="font-semibold">Email</Label>
-                  <Input value={user?.email || ''} disabled className="bg-muted/50" />
-                </div>
-              </div>
+              </section>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-                <div className="space-y-2">
-                  <Label className="font-semibold">Mobile <span className="text-destructive">*</span></Label>
-                  <Input 
-                    value={storeForm.mobile}
-                    maxLength={10}
-                    inputMode="numeric"
-                    onChange={e => { const mobile = e.target.value.replace(/\D/g, '').slice(0, 10); setStoreForm({ ...storeForm, mobile }); setStoreErrors(errors => ({ ...errors, mobile: '' })); }}
-                    placeholder="10-digit mobile number"
-                    className="bg-transparent"
-                    aria-invalid={!!storeErrors.mobile}
-                  />
-                  {storeErrors.mobile && <p className="text-xs text-destructive">{storeErrors.mobile}</p>}
+              <section className="space-y-4 border-t border-border/70 pt-5" aria-labelledby="billing-details-heading">
+                <div>
+                  <h2 id="billing-details-heading" className="text-sm font-semibold">Contact & tax details</h2>
+                  <p className="mt-1 text-xs text-muted-foreground">Used for billing and tax information.</p>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <div className="space-y-2">
+                    <Label className="font-medium">Mobile <span className="text-destructive">*</span></Label>
+                    <Input
+                      value={storeForm.mobile}
+                      maxLength={10}
+                      inputMode="numeric"
+                      onChange={e => { const mobile = e.target.value.replace(/\D/g, '').slice(0, 10); setStoreForm({ ...storeForm, mobile }); setStoreErrors(errors => ({ ...errors, mobile: '' })); }}
+                      placeholder="10-digit number"
+                      aria-invalid={!!storeErrors.mobile}
+                    />
+                    {storeErrors.mobile && <p className="text-xs text-destructive">{storeErrors.mobile}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="font-medium">Office Mobile</Label>
+                    <Input
+                      value={storeForm.officeMobile}
+                      maxLength={10}
+                      inputMode="numeric"
+                      onChange={e => { const officeMobile = e.target.value.replace(/\D/g, '').slice(0, 10); setStoreForm({ ...storeForm, officeMobile }); setStoreErrors(errors => ({ ...errors, officeMobile: '' })); }}
+                      placeholder="Optional number"
+                      aria-invalid={!!storeErrors.officeMobile}
+                    />
+                    {storeErrors.officeMobile && <p className="text-xs text-destructive">{storeErrors.officeMobile}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="font-medium">Default GST %</Label>
+                    <Select
+                      value={Number.isFinite(Number(storeForm.gstPercent)) ? String(Number(storeForm.gstPercent)) : ''}
+                      onValueChange={(v) => setStoreForm({ ...storeForm, gstPercent: Number(v) })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select GST %" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="5">5%</SelectItem>
+                        <SelectItem value="12">12%</SelectItem>
+                        <SelectItem value="18">18%</SelectItem>
+                        <SelectItem value="28">28%</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="font-medium">GST Number</Label>
+                    <Input
+                      value={storeForm.gstNumber}
+                      placeholder="Enter GST number"
+                      onChange={e => setStoreForm({ ...storeForm, gstNumber: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </section>
+
+              <section className="space-y-4 border-t border-border/70 pt-5" aria-labelledby="store-location-heading">
+                <div>
+                  <h2 id="store-location-heading" className="text-sm font-semibold">Store address</h2>
+                  <p className="mt-1 text-xs text-muted-foreground">This address appears on your billing documents.</p>
                 </div>
                 <div className="space-y-2">
-                  <Label className="font-semibold">Office Mobile Number</Label>
-                  <Input 
-                    value={storeForm.officeMobile}
-                    maxLength={10}
-                    inputMode="numeric"
-                    onChange={e => { const officeMobile = e.target.value.replace(/\D/g, '').slice(0, 10); setStoreForm({ ...storeForm, officeMobile }); setStoreErrors(errors => ({ ...errors, officeMobile: '' })); }}
-                    placeholder="Optional 10-digit number"
-                    className="bg-transparent"
-                    aria-invalid={!!storeErrors.officeMobile}
-                  />
-                  {storeErrors.officeMobile && <p className="text-xs text-destructive">{storeErrors.officeMobile}</p>}
-                </div>
-                <div className="space-y-2">
-                  <Label className="font-semibold">Default GST %</Label>
-                  <Select 
-                    value={Number.isFinite(Number(storeForm.gstPercent)) ? String(Number(storeForm.gstPercent)) : ''} 
-                    onValueChange={(v) => setStoreForm({ ...storeForm, gstPercent: Number(v) })}
-                  >
-                    <SelectTrigger className="bg-transparent">
-                      <SelectValue placeholder="Select GST %" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="5">5%</SelectItem>
-                      <SelectItem value="12">12%</SelectItem>
-                      <SelectItem value="18">18%</SelectItem>
-                      <SelectItem value="28">28%</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label className="font-semibold">GST Number</Label>
-                  <Input 
-                    value={storeForm.gstNumber}
-                    placeholder="Enter GST number"
-                    onChange={e => setStoreForm({ ...storeForm, gstNumber: e.target.value })}
-                    className="bg-transparent"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label className="font-semibold">Address <span className="text-destructive">*</span></Label>
+                  <Label className="font-medium">Address <span className="text-destructive">*</span></Label>
                   <Textarea
                     value={storeForm.address}
                     onChange={e => { setStoreForm({ ...storeForm, address: e.target.value }); setStoreErrors(errors => ({ ...errors, address: '' })); }}
                     placeholder="Enter store address"
-                    className="min-h-20 resize-y bg-transparent"
+                    className="min-h-28 resize-y"
                     aria-invalid={!!storeErrors.address}
                   />
                   {storeErrors.address && <p className="text-xs text-destructive">{storeErrors.address}</p>}
                 </div>
-                <div className="space-y-2">
-                  <Label className="font-semibold">Store Logo</Label>
-                  <div className="flex items-center gap-4">
-                    {storeForm.logoUrl && !logoError ? (
-                      <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-gray-200 dark:border-gray-700">
-                        <img src={getLogoUrl(storeForm.logoUrl) || storeForm.logoUrl} alt="Logo Preview" className="h-full w-full object-cover" onError={() => setLogoError(true)} />
-                      </div>
-                    ) : storeForm.logoUrl && logoError ? (
-                      <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-2 border-gray-200 bg-primary dark:border-gray-700">
-                        <span className="text-3xl font-bold text-primary-foreground">{storeForm.storeName?.charAt(0)?.toUpperCase() || 'S'}</span>
-                      </div>
-                    ) : (
-                      <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-gray-300 bg-gray-100 dark:border-gray-600 dark:bg-gray-800">
-                        <Upload className="h-8 w-8 text-gray-400" />
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <Input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" onChange={handleFileSelect} className="cursor-pointer bg-transparent" />
-                    </div>
-                    {storeForm.logoUrl && (
-                      <Button type="button" variant="outline" size="sm" onClick={() => setRemoveLogoOpen(true)} className="rounded-[5px] border-red-600 text-red-600 hover:bg-red-600 hover:text-white">
-                        Remove
-                      </Button>
-                    )}
-                  </div>
+              </section>
+            </CardContent>
+
+            <CardFooter className="flex-col gap-3 border-t border-border/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <p className="text-xs text-muted-foreground">Store details are applied to new billing documents.</p>
+              <Button type="submit" form="store-details-form" disabled={isSaving} className="w-full sm:w-auto">
+                <Save className="h-4 w-4" aria-hidden="true" />
+                {isSaving ? 'Saving changes...' : 'Save changes'}
+              </Button>
+            </CardFooter>
+          </form>
+        </Card>
+
+        <div className="space-y-5">
+          <Card className="border-border/80 shadow-sm">
+            <CardHeader className="p-4 sm:p-5">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Upload className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <CardTitle className="text-base">Store logo</CardTitle>
+                  <CardDescription className="mt-1">Shown on invoices and receipts.</CardDescription>
                 </div>
               </div>
-
+            </CardHeader>
+            <CardContent className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
+              <div className="flex min-h-28 flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-muted/20 p-4 sm:flex-row">
+                {storeForm.logoUrl && !logoError ? (
+                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-background">
+                    <img src={getLogoUrl(storeForm.logoUrl) || storeForm.logoUrl} alt="Store logo preview" className="h-full w-full object-cover" onError={() => setLogoError(true)} />
+                  </div>
+                ) : storeForm.logoUrl && logoError ? (
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-primary text-2xl font-bold text-primary-foreground">
+                    {storeForm.storeName?.charAt(0)?.toUpperCase() || 'S'}
+                  </div>
+                ) : (
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                    <Upload className="h-7 w-7" aria-hidden="true" />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1 space-y-2">
+                  <p className="text-xs text-muted-foreground">PNG, JPG, or WebP</p>
+                  <Input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" onChange={handleFileSelect} className="h-auto cursor-pointer px-2 py-1.5 text-xs" />
+                </div>
+              </div>
+              {storeForm.logoUrl && (
+                <Button type="button" variant="destructive" size="sm" onClick={() => setRemoveLogoOpen(true)} className="w-full">
+                  Remove logo
+                </Button>
+              )}
             </CardContent>
-            <CardFooter className="justify-end border-t border-border/70 pt-4">
-              <Button type="submit" form="store-details-form" disabled={isSaving} size="lg" className="rounded-[5px]">{isSaving ? 'Updating...' : 'Update Store Details'}</Button>
-            </CardFooter>
-            </form>
+          </Card>
+
+          <Card className="border-border/80 shadow-sm">
+            <CardHeader className="p-4 sm:p-5">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <CardTitle className="text-base">Account security</CardTitle>
+                  <CardDescription className="mt-1">Protect access to your billing account.</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
+              <div className="rounded-xl border border-border/70 bg-muted/20 p-3">
+                <div className="flex items-start gap-3">
+                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <p className="text-sm text-muted-foreground">
+                    Change your password regularly and keep it private.
+                  </p>
+                </div>
+              </div>
+              <Button type="button" variant="outline" className="w-full" onClick={() => setIsPasswordDialogOpen(true)}>
+                <Lock className="h-4 w-4" aria-hidden="true" />
+                Change password
+              </Button>
+            </CardContent>
           </Card>
         </div>
-
       </div>
 
       <Dialog open={isPasswordDialogOpen} onOpenChange={setIsPasswordDialogOpen}>
-        <DialogContent className="rounded-[5px] sm:max-w-md" onInteractOutside={(event) => event.preventDefault()}>
+        <DialogContent className="rounded-2xl sm:max-w-md" onInteractOutside={(event) => event.preventDefault()}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Lock className="h-5 w-5 text-primary" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Lock className="h-4 w-4" aria-hidden="true" />
+              </span>
               Change Password
             </DialogTitle>
             <DialogDescription>Update the password used to access the billing system.</DialogDescription>
           </DialogHeader>
-          <form onSubmit={(event) => { event.preventDefault(); void handleChangePassword(); }} className="space-y-4">
+          <form autoComplete="off" onSubmit={(event) => { event.preventDefault(); void handleChangePassword(); }} className="space-y-4">
             <div className="space-y-2">
               <Label>Current Password <span className="text-destructive">*</span></Label>
               <div className="relative">
-                <Input type={showPasswords.current ? 'text' : 'password'} value={passwordForm.currentPassword} onChange={e => { setPasswordForm({ ...passwordForm, currentPassword: e.target.value }); setPasswordErrors(errors => ({ ...errors, currentPassword: '' })); }} placeholder="Enter current password" className="pr-10" aria-invalid={!!passwordErrors.currentPassword} />
-                <button type="button" aria-label={showPasswords.current ? 'Hide current password' : 'Show current password'} onClick={() => setShowPasswords(value => ({ ...value, current: !value.current }))} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground">
+                <Input type={showPasswords.current ? 'text' : 'password'} value={passwordForm.currentPassword} onChange={e => { setPasswordForm({ ...passwordForm, currentPassword: e.target.value }); setPasswordErrors(errors => ({ ...errors, currentPassword: '' })); }} placeholder="Enter current password" className="pr-12" aria-invalid={!!passwordErrors.currentPassword} />
+                <button type="button" aria-label={showPasswords.current ? 'Hide current password' : 'Show current password'} onClick={() => setShowPasswords(value => ({ ...value, current: !value.current }))} className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   {showPasswords.current ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
@@ -365,8 +427,8 @@ export default function SettingsNew() {
             <div className="space-y-2">
               <Label>New Password <span className="text-destructive">*</span></Label>
               <div className="relative">
-                <Input type={showPasswords.next ? 'text' : 'password'} value={passwordForm.newPassword} onChange={e => { setPasswordForm({ ...passwordForm, newPassword: e.target.value }); setPasswordErrors(errors => ({ ...errors, newPassword: '' })); }} placeholder="Minimum 6 characters" className="pr-10" aria-invalid={!!passwordErrors.newPassword} />
-                <button type="button" aria-label={showPasswords.next ? 'Hide new password' : 'Show new password'} onClick={() => setShowPasswords(value => ({ ...value, next: !value.next }))} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground">
+                <Input type={showPasswords.next ? 'text' : 'password'} value={passwordForm.newPassword} onChange={e => { setPasswordForm({ ...passwordForm, newPassword: e.target.value }); setPasswordErrors(errors => ({ ...errors, newPassword: '' })); }} placeholder="Minimum 6 characters" className="pr-12" aria-invalid={!!passwordErrors.newPassword} />
+                <button type="button" aria-label={showPasswords.next ? 'Hide new password' : 'Show new password'} onClick={() => setShowPasswords(value => ({ ...value, next: !value.next }))} className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   {showPasswords.next ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
@@ -376,17 +438,17 @@ export default function SettingsNew() {
             <div className="space-y-2">
               <Label>Confirm New Password <span className="text-destructive">*</span></Label>
               <div className="relative">
-                <Input type={showPasswords.confirm ? 'text' : 'password'} value={passwordForm.confirmPassword} onChange={e => { setPasswordForm({ ...passwordForm, confirmPassword: e.target.value }); setPasswordErrors(errors => ({ ...errors, confirmPassword: '' })); }} placeholder="Confirm new password" className="pr-10" aria-invalid={!!passwordErrors.confirmPassword} />
-                <button type="button" aria-label={showPasswords.confirm ? 'Hide confirmed password' : 'Show confirmed password'} onClick={() => setShowPasswords(value => ({ ...value, confirm: !value.confirm }))} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground">
+                <Input type={showPasswords.confirm ? 'text' : 'password'} value={passwordForm.confirmPassword} onChange={e => { setPasswordForm({ ...passwordForm, confirmPassword: e.target.value }); setPasswordErrors(errors => ({ ...errors, confirmPassword: '' })); }} placeholder="Confirm new password" className="pr-12" aria-invalid={!!passwordErrors.confirmPassword} />
+                <button type="button" aria-label={showPasswords.confirm ? 'Hide confirmed password' : 'Show confirmed password'} onClick={() => setShowPasswords(value => ({ ...value, confirm: !value.confirm }))} className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   {showPasswords.confirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
               {passwordErrors.confirmPassword && <p className="text-xs text-destructive">{passwordErrors.confirmPassword}</p>}
             </div>
             <DialogFooter className="flex-row justify-end gap-2 space-x-0">
-              <Button type="button" variant="outline" onClick={() => setIsPasswordDialogOpen(false)} disabled={isChangingPassword} className="rounded-[5px] border-red-500 text-red-600 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/30">Close</Button>
-              <Button type="button" onClick={() => { setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' }); setPasswordErrors({}); }} disabled={isChangingPassword} className="rounded-[5px] bg-red-600 text-white hover:bg-red-700">Reset</Button>
-              <Button type="submit" disabled={isChangingPassword} className="rounded-[5px]">{isChangingPassword ? 'Changing...' : 'Change Password'}</Button>
+              <Button type="button" variant="outline" onClick={() => setIsPasswordDialogOpen(false)} disabled={isChangingPassword}>Close</Button>
+              <Button type="button" variant="outline" onClick={() => { setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' }); setPasswordErrors({}); }} disabled={isChangingPassword}>Reset</Button>
+              <Button type="submit" disabled={isChangingPassword}>{isChangingPassword ? 'Changing...' : 'Change Password'}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

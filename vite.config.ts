@@ -22,7 +22,6 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "prompt",
-      includeAssets: ["pwa-icon.svg", "pwa-maskable.svg"],
       // devOptions: {
       //   enabled: true,
       //   type: "module",
@@ -31,6 +30,7 @@ export default defineConfig(({ mode }) => ({
         name: "Float Walk",
         short_name: "Float Walk",
         description: "Float Walk - Footwear Retail Management System",
+        id: "/",
         theme_color: "#0ea5e9",
         background_color: "#ffffff",
         display: "standalone",
@@ -38,24 +38,18 @@ export default defineConfig(({ mode }) => ({
         scope: "/",
         icons: [
           {
-            src: "/pwa-icon.svg",
+            src: "/favicon.svg",
             sizes: "any",
             type: "image/svg+xml",
-            purpose: "any",
-          },
-          {
-            src: "/pwa-maskable.svg",
-            sizes: "any",
-            type: "image/svg+xml",
-            purpose: "maskable",
+            purpose: "any maskable",
           },
         ],
       },
       workbox: {
-        // Workbox-build currently fails while minifying SW via terser in this project.
-        // Using development mode avoids the terser bundling step and keeps PWA functional.
-        mode: "development",
-        globPatterns: ["**/*.{js,css,html,svg,png,ico,webp,woff2}"],
+        mode: "production",
+        cleanupOutdatedCaches: true,
+        globPatterns: ["**/*.{js,css,html,svg,ico,woff2}"],
+        globIgnores: ["pwa-icon.svg", "pwa-maskable.svg"],
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
@@ -63,20 +57,27 @@ export default defineConfig(({ mode }) => ({
             handler: "NetworkFirst",
             options: {
               cacheName: "pages",
+              networkTimeoutSeconds: 3,
+              expiration: {
+                maxEntries: 4,
+                maxAgeSeconds: 24 * 60 * 60,
+              },
             },
           },
           {
-            urlPattern: ({ request }) =>
-              request.destination === "script" ||
-              request.destination === "style" ||
-              request.destination === "worker",
-            handler: "StaleWhileRevalidate",
-            options: { cacheName: "assets" },
-          },
-          {
-            urlPattern: ({ request }) => request.destination === "image",
+            urlPattern: ({ request, sameOrigin, url }) =>
+              sameOrigin &&
+              request.destination === "image" &&
+              !url.pathname.startsWith("/api/"),
             handler: "CacheFirst",
-            options: { cacheName: "images" },
+            options: {
+              cacheName: "images",
+              expiration: {
+                maxEntries: 60,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+                purgeOnQuotaError: true,
+              },
+            },
           },
         ],
       },

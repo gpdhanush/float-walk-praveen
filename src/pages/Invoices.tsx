@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDataStore, Invoice } from '@/stores/dataStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { t } from '@/lib/i18n';
@@ -18,10 +18,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export default function Invoices() {
-  const { invoices, deleteInvoice, convertAdvanceToInvoice } = useDataStore();
+  const { invoices, deleteInvoice, convertAdvanceToInvoice, fetchInvoices } = useDataStore();
   const { language } = useSettingsStore();
   const navigate = useNavigate();
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchInvoices().catch((error: unknown) => {
+      console.error('Failed to refresh invoices:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to load invoices');
+    });
+  }, [fetchInvoices]);
 
   const handleDelete = () => {
     if (deleteId) {

@@ -12,6 +12,7 @@ import Login from "@/pages/Login";
 import { PerformanceMonitor } from "@/utils/performanceMonitor";
 import { applyThemeColor } from "@/lib/themeColors";
 import { PwaInstallDialog } from "@/components/pwa/PwaInstallDialog";
+import { PwaUpdatePrompt } from "@/components/pwa/PwaUpdatePrompt";
 
 // Lazy load pages for faster navigation
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
@@ -124,6 +125,7 @@ const App = () => (
       <BrowserRouter>
         <AppContent />
         <PwaInstallDialog />
+        <PwaUpdatePrompt />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
