@@ -1,5 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
-import { listAuditLogs, type AuditAction } from '../../infrastructure/db/repositories/AuditLogRepository.js';
+import {
+  deleteAllAuditLogs as deleteAllAuditLogRows,
+  listAuditLogs,
+  type AuditAction,
+} from '../../infrastructure/db/repositories/AuditLogRepository.js';
 import { AppError, ErrorCodes } from '../../utils/errors.js';
 
 const validActions: AuditAction[] = ['CREATE', 'UPDATE', 'DELETE'];
@@ -52,6 +56,19 @@ export async function getAuditLogs(
       search,
     });
     res.json({ success: true, data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function deleteAllAuditLogs(
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const deletedCount = await deleteAllAuditLogRows();
+    res.json({ success: true, data: { deletedCount } });
   } catch (error) {
     next(error);
   }

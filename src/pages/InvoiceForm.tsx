@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useDataStore, InvoiceItem, Invoice } from '@/stores/dataStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { t } from '@/lib/i18n';
@@ -27,8 +27,14 @@ export default function InvoiceForm() {
   const { invoices, customers, products, addInvoice, updateInvoice, addCustomer, findCustomerByMobile, fetchInvoice } = useDataStore();
   const { language, gstPercent, isLoaded: settingsLoaded } = useSettingsStore();
   const navigate = useNavigate();
-  const activeCustomers = customers.filter(c => !c.deleted_at);
-  const activeProducts = (products || []).slice().sort((a, b) => a.name.localeCompare(b.name));
+  const activeCustomers = useMemo(
+    () => customers.filter(c => !c.deleted_at),
+    [customers],
+  );
+  const activeProducts = useMemo(
+    () => (products || []).slice().sort((a, b) => a.name.localeCompare(b.name)),
+    [products],
+  );
   const [productPickerOpen, setProductPickerOpen] = useState<Record<number, boolean>>({});
   const [productSearch, setProductSearch] = useState<Record<number, string>>({});
   const [customItemMode, setCustomItemMode] = useState<Record<number, boolean>>({});
@@ -41,6 +47,10 @@ export default function InvoiceForm() {
   const [customerMobile, setCustomerMobile] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
+  const matchingCustomers = useMemo(
+    () => activeCustomers.filter(c => c.mobile.includes(customerMobile)),
+    [activeCustomers, customerMobile],
+  );
 
   // Default one empty item
   const [items, setItems] = useState<InvoiceItem[]>([
@@ -61,12 +71,11 @@ export default function InvoiceForm() {
 
   useEffect(() => {
     if (isEditMode && id) {
-      const invoice = invoices.find(i => i.id === id);
-      if (!invoice || !invoice.items || invoice.items.length === 0) {
+      if (!existingInvoice || !existingInvoice.items || existingInvoice.items.length === 0) {
         fetchInvoice(id);
       }
     }
-  }, [isEditMode, id, fetchInvoice]);
+  }, [isEditMode, id, existingInvoice, fetchInvoice]);
 
   useEffect(() => {
     if (isEditMode && existingInvoice) {
@@ -88,7 +97,7 @@ export default function InvoiceForm() {
           return { productName: it.productName ?? '', quantity: q, scan, price: p, total: t };
         }),
       );
-      const existingGst = Number((existingInvoice as any).gstPercent ?? (existingInvoice as any).gst_percent ?? 0);
+      const existingGst = Number(existingInvoice.gstPercent ?? (existingInvoice as Invoice & { gst_percent?: number }).gst_percent ?? 0);
       setGst(existingGst);
       setIsGstBill(existingGst > 0);
       setAdvancePaid(Number(existingInvoice.paidAmount ?? existingInvoice.advancePaid ?? 0));
@@ -98,7 +107,7 @@ export default function InvoiceForm() {
       setInvoiceDate(existingInvoice.date ? format(parseISO(existingInvoice.date), 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd'));
       
       console.log('[InvoiceForm] Loaded values:', {
-        gst: (existingInvoice as any).gstPercent ?? (existingInvoice as any).gst_percent,
+        gst: existingInvoice.gstPercent ?? (existingInvoice as Invoice & { gst_percent?: number }).gst_percent,
         advancePaid: existingInvoice.paidAmount || existingInvoice.advancePaid,
         status: existingInvoice.status,
         type: existingInvoice.type,
@@ -163,7 +172,7 @@ export default function InvoiceForm() {
     if (newStatus !== status) {
         setStatus(newStatus);
     }
-  }, [items, gst, advancePaid, manualStatusChange, isEditMode]);
+  }, [items, gst, advancePaid, manualStatusChange, isEditMode, status]);
 
   const addItem = () =>
     setItems([...items, { productName: '', quantity: 1, scan: 0, price: 0, total: 0 }]);
@@ -389,9 +398,9 @@ export default function InvoiceForm() {
           toast.error('Failed to create invoice');
         }
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Save error:', error);
-      toast.error(error.message || 'An error occurred while saving the invoice');
+      toast.error(error instanceof Error ? error.message : 'An error occurred while saving the invoice');
     }
   };
 
@@ -420,8 +429,8 @@ export default function InvoiceForm() {
                   />
                   <span className="text-xs font-medium">GST</span>
                 </div>
-                <Select value={status} onValueChange={(v: any) => { 
-                  setStatus(v);
+                <Select value={status} onValueChange={(value) => {
+                  setStatus(value as Invoice['status']);
                   setManualStatusChange(true); // Mark that user manually changed it
                 }}>
                     <SelectTrigger className="w-[130px]">
@@ -434,7 +443,7 @@ export default function InvoiceForm() {
                         <SelectItem value="hold" onPointerUp={() => setManualStatusChange(true)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') setManualStatusChange(true); }}>Hold</SelectItem>
                     </SelectContent>
                 </Select>
-                <Select value={type} onValueChange={(v: any) => setType(v)}>
+                <Select value={type} onValueChange={(value) => setType(value as NonNullable<Invoice['type']>)}>
                     <SelectTrigger className="w-[150px]">
                         <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
@@ -508,8 +517,8 @@ export default function InvoiceForm() {
                   />
                   {customerSearchOpen && customerMobile && (
                       <div role="listbox" aria-label="Customer suggestions" className="absolute z-50 w-full bg-white dark:bg-gray-800 text-popover-foreground shadow-lg rounded-[5px] border border-gray-200 dark:border-gray-700 mt-1 max-h-[200px] overflow-auto">
-                          {activeCustomers.filter(c => c.mobile.includes(customerMobile)).length > 0 ? (
-                              activeCustomers.filter(c => c.mobile.includes(customerMobile)).map((c, idx) => (
+                          {matchingCustomers.length > 0 ? (
+                              matchingCustomers.map((c, idx) => (
                                   <div 
                                     key={c.id}
                                     data-customer-item
@@ -591,7 +600,13 @@ export default function InvoiceForm() {
                 <div className="col-span-2">Total Price</div>
                 <div className="col-span-1" />
               </div>
-              {items.map((item, idx) => (
+              {items.map((item, idx) => {
+                const productQuery = (productSearch[idx] || '').trim().toLowerCase();
+                const matchingProducts = productPickerOpen[idx]
+                  ? activeProducts.filter((product) => product.name.toLowerCase().includes(productQuery))
+                  : [];
+
+                return (
                 <div key={idx} className="grid grid-cols-12 gap-3 items-end bg-muted/20 p-2 rounded-[5px]">
                   <div className="relative col-span-4">
                     {customItemMode[idx] ? (
@@ -635,17 +650,14 @@ export default function InvoiceForm() {
                             }, 200);
                           }}
                           onKeyDown={(event) => {
-                            const matches = activeProducts.filter((product) =>
-                              product.name.toLowerCase().includes((productSearch[idx] || '').trim().toLowerCase())
-                            );
                             if (event.key === 'ArrowDown') {
                               event.preventDefault();
                               const firstOption = document.querySelector<HTMLElement>(`[data-product-option="${idx}"]`);
                               const customOption = document.querySelector<HTMLElement>(`[data-product-custom="${idx}"]`);
                               (firstOption || customOption)?.focus();
-                            } else if (event.key === 'Enter' && productPickerOpen[idx] && matches.length > 0) {
+                            } else if (event.key === 'Enter' && productPickerOpen[idx] && matchingProducts.length > 0) {
                               event.preventDefault();
-                              selectProductForItem(idx, matches[0].name);
+                              selectProductForItem(idx, matchingProducts[0].name);
                               setProductSearch((search) => ({ ...search, [idx]: '' }));
                               setProductPickerOpen((open) => ({ ...open, [idx]: false }));
                             } else if (event.key === 'Escape') {
@@ -679,9 +691,7 @@ export default function InvoiceForm() {
                             >
                               Other (Custom item)
                             </button>
-                            {activeProducts
-                              .filter((product) => product.name.toLowerCase().includes((productSearch[idx] || '').trim().toLowerCase()))
-                              .map((product, productIndex) => (
+                            {matchingProducts.map((product, productIndex) => (
                                 <button
                                   type="button"
                                   key={product.id}
@@ -718,7 +728,7 @@ export default function InvoiceForm() {
                                   </span>
                                 </button>
                               ))}
-                            {activeProducts.filter((product) => product.name.toLowerCase().includes((productSearch[idx] || '').trim().toLowerCase())).length === 0 && (
+                            {matchingProducts.length === 0 && (
                               <p className="px-4 py-4 text-center text-sm text-gray-500 dark:text-gray-400">No products found.</p>
                             )}
                           </div>
@@ -752,7 +762,8 @@ export default function InvoiceForm() {
                     </Button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
               {validationErrors.items && <p className="text-xs text-destructive">{validationErrors.items}</p>}
               {Object.keys(validationErrors).some((key) => key.startsWith('item-')) && (
                 <p className="text-xs text-destructive">Each item needs a name, a quantity greater than 0, and valid amounts.</p>

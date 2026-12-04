@@ -1,4 +1,13 @@
 import { pool, selectRows } from '../pool.js';
+import type { ResultSetHeader } from 'mysql2';
+
+function isDuplicateEntryError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    'code' in error &&
+    error.code === 'ER_DUP_ENTRY'
+  );
+}
 
 export interface PageDailyAnalytics {
   id: number;
@@ -88,9 +97,9 @@ export class AnalyticsRepository {
 
       // If we got here, the insert succeeded = this is a new/unique visitor
       return true;
-    } catch (error: any) {
+    } catch (error) {
       // Check if this is a duplicate key error (visitor already has active dedup record)
-      if (error.code === 'ER_DUP_ENTRY') {
+      if (isDuplicateEntryError(error)) {
         // Visitor already recorded in dedup window
         return false;
       }
@@ -114,52 +123,40 @@ export class AnalyticsRepository {
     yearStart.setMonth(0, 1);
     const yearStartStr = yearStart.toISOString().split('T')[0];
 
-    let whereClause = '1=1';
-    if (scope === '30day') {
-      whereClause = `analytics_date >= '${thirtyDaysAgoStr}'`;
-    } else if (scope === 'year') {
-      whereClause = `analytics_date >= '${yearStartStr}'`;
-    }
+    const scopeStart =
+      scope === '30day' ? thirtyDaysAgoStr : scope === 'year' ? yearStartStr : null;
+    const scopeCondition = scopeStart ? 'analytics_date >= ?' : '1=1';
+    const whereClause = scopeStart ? 'WHERE analytics_date >= ?' : '';
+    const params = scopeStart
+      ? [
+          scopeStart,
+          scopeStart,
+          today.toISOString().split('T')[0],
+          thirtyDaysAgoStr,
+          yearStartStr,
+          [scopeStart, thirtyDaysAgoStr, yearStartStr].sort()[0],
+        ]
+      : [today.toISOString().split('T')[0], thirtyDaysAgoStr, yearStartStr];
 
-    const rows = await selectRows<{
-      total_views: number;
-      unique_visitors: number;
-    }>(
-      `SELECT 
-        SUM(total_views) as total_views,
-        SUM(unique_views) as unique_visitors
+    const rows = await selectRows<PublicCountResult>(
+      `SELECT
+        SUM(CASE WHEN ${scopeCondition} THEN total_views ELSE 0 END) AS total_views,
+        SUM(CASE WHEN ${scopeCondition} THEN unique_views ELSE 0 END) AS unique_visitors,
+        SUM(CASE WHEN analytics_date = ? THEN total_views ELSE 0 END) AS today_views,
+        SUM(CASE WHEN analytics_date >= ? THEN total_views ELSE 0 END) AS last_30_days_views,
+        SUM(CASE WHEN analytics_date >= ? THEN total_views ELSE 0 END) AS current_year_views
        FROM page_daily_analytics
-       WHERE ${whereClause}`,
-      []
+       ${whereClause}`,
+      params
     );
 
-    const result = rows[0] || { total_views: 0, unique_visitors: 0 };
-
-    const todayRows = await selectRows<{ total_views: number }>(
-      `SELECT SUM(total_views) as total_views FROM page_daily_analytics
-       WHERE analytics_date = ?`,
-      [today.toISOString().split('T')[0]]
-    );
-
-    // Get 30-day and year totals for inclusion in response
-    const last30Rows = await selectRows<{ total_views: number }>(
-      `SELECT SUM(total_views) as total_views FROM page_daily_analytics 
-       WHERE analytics_date >= ?`,
-      [thirtyDaysAgoStr]
-    );
-
-    const yearRows = await selectRows<{ total_views: number }>(
-      `SELECT SUM(total_views) as total_views FROM page_daily_analytics 
-       WHERE analytics_date >= ?`,
-      [yearStartStr]
-    );
-
+    const result = rows[0];
     return {
-      total_views: result.total_views || 0,
-      unique_visitors: result.unique_visitors || 0,
-      today_views: todayRows[0]?.total_views || 0,
-      last_30_days_views: last30Rows[0]?.total_views || 0,
-      current_year_views: yearRows[0]?.total_views || 0,
+      total_views: result?.total_views || 0,
+      unique_visitors: result?.unique_visitors || 0,
+      today_views: result?.today_views || 0,
+      last_30_days_views: result?.last_30_days_views || 0,
+      current_year_views: result?.current_year_views || 0,
     };
   }
 
@@ -197,41 +194,39 @@ export class AnalyticsRepository {
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
     const thirtyDaysAgoStr = thirtyDaysAgo.toISOString().split('T')[0];
 
-    // Total views for date range
-    const totalRows = await selectRows<{
+    const lowerBound = fromDate < thirtyDaysAgoStr ? fromDate : thirtyDaysAgoStr;
+    const through = toDate > todayStr ? toDate : todayStr;
+
+    const summaryRows = await selectRows<{
       total_views: number;
       unique_visitors: number;
+      today_views: number;
+      last_7_days_views: number;
+      last_30_days_views: number;
     }>(
-      `SELECT 
-        SUM(total_views) as total_views,
-        SUM(unique_views) as unique_visitors
+      `SELECT
+        SUM(CASE WHEN analytics_date >= ? AND analytics_date <= ? THEN total_views ELSE 0 END) AS total_views,
+        SUM(CASE WHEN analytics_date >= ? AND analytics_date <= ? THEN unique_views ELSE 0 END) AS unique_visitors,
+        SUM(CASE WHEN analytics_date = ? THEN total_views ELSE 0 END) AS today_views,
+        SUM(CASE WHEN analytics_date >= ? AND analytics_date <= ? THEN total_views ELSE 0 END) AS last_7_days_views,
+        SUM(CASE WHEN analytics_date >= ? AND analytics_date <= ? THEN total_views ELSE 0 END) AS last_30_days_views
        FROM page_daily_analytics
        WHERE analytics_date >= ? AND analytics_date <= ?`,
-      [fromDate, toDate]
+      [
+        fromDate,
+        toDate,
+        fromDate,
+        toDate,
+        todayStr,
+        sevenDaysAgoStr,
+        todayStr,
+        thirtyDaysAgoStr,
+        todayStr,
+        lowerBound,
+        through,
+      ]
     );
-
-    const totalData = totalRows[0] || { total_views: 0, unique_visitors: 0 };
-
-    // Today's views
-    const todayRows = await selectRows<{ total_views: number }>(
-      `SELECT SUM(total_views) as total_views FROM page_daily_analytics 
-       WHERE analytics_date = ?`,
-      [todayStr]
-    );
-
-    // Last 7 days views
-    const last7Rows = await selectRows<{ total_views: number }>(
-      `SELECT SUM(total_views) as total_views FROM page_daily_analytics 
-       WHERE analytics_date >= ? AND analytics_date <= ?`,
-      [sevenDaysAgoStr, todayStr]
-    );
-
-    // Last 30 days views
-    const last30Rows = await selectRows<{ total_views: number }>(
-      `SELECT SUM(total_views) as total_views FROM page_daily_analytics 
-       WHERE analytics_date >= ? AND analytics_date <= ?`,
-      [thirtyDaysAgoStr, todayStr]
-    );
+    const summary = summaryRows[0];
 
     // Per-page breakdown
     const pagesRows = await selectRows<{
@@ -261,11 +256,11 @@ export class AnalyticsRepository {
 
     return {
       summary: {
-        total_views: totalData.total_views || 0,
-        unique_visitors: totalData.unique_visitors || 0,
-        today_views: todayRows[0]?.total_views || 0,
-        last_7_days_views: last7Rows[0]?.total_views || 0,
-        last_30_days_views: last30Rows[0]?.total_views || 0,
+        total_views: summary?.total_views || 0,
+        unique_visitors: summary?.unique_visitors || 0,
+        today_views: summary?.today_views || 0,
+        last_7_days_views: summary?.last_7_days_views || 0,
+        last_30_days_views: summary?.last_30_days_views || 0,
       },
       pages,
     };
@@ -318,26 +313,23 @@ export class AnalyticsRepository {
    * Clean up expired dedup records.
    */
   async cleanupExpiredDedup(): Promise<number> {
-    const result = await pool.execute(
+    const [result] = await pool.execute<ResultSetHeader>(
       `DELETE FROM analytics_visitor_dedup WHERE expires_at <= NOW()`,
       []
     );
 
-    // mysql2 returns [info] where info.affectedRows contains the count
-    const affectedRows = (result[1] as any)?.affectedRows ?? 0;
-    return affectedRows;
+    return result.affectedRows;
   }
 
   /**
    * Clean up expired cache records.
    */
   async cleanupExpiredCache(): Promise<number> {
-    const result = await pool.execute(
+    const [result] = await pool.execute<ResultSetHeader>(
       `DELETE FROM analytics_cache WHERE expires_at <= NOW()`,
       []
     );
 
-    const affectedRows = (result[1] as any)?.affectedRows ?? 0;
-    return affectedRows;
+    return result.affectedRows;
   }
 }

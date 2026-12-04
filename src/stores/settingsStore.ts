@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { Language } from "@/lib/i18n";
 import { userService, type UserProfile } from "@/services/userService";
+import { applyThemeColor, themeColors } from "@/lib/themeColors";
 
 interface StoreSettings {
   storeName: string;
@@ -60,7 +61,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
           console.log("Fetching user profile with settings...");
           const data = await userService.getProfile();
           console.log("User profile fetched successfully");
-          const { applyThemeColor, themeColors } = await import("@/lib/themeColors");
           const themeColor = resolveThemeColor(data.themeColor, themeColors);
 
           set({
@@ -117,7 +117,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
             themeColor: settings.themeColor,
             language: settings.language,
           });
-          const { applyThemeColor, themeColors } = await import("@/lib/themeColors");
           const themeColor = resolveThemeColor(data.themeColor, themeColors);
 
           console.log(

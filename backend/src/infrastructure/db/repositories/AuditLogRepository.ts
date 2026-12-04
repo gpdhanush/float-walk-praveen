@@ -1,4 +1,5 @@
 import { pool } from '../pool.js';
+import type { ResultSetHeader } from 'mysql2';
 
 export type AuditAction = 'CREATE' | 'UPDATE' | 'DELETE';
 
@@ -36,6 +37,13 @@ export async function purgeExpiredAuditLogs(): Promise<void> {
   await pool.execute(
     'DELETE FROM `admin_audit_logs` WHERE `created_at` < DATE_SUB(CURRENT_TIMESTAMP(3), INTERVAL 30 DAY)'
   );
+}
+
+export async function deleteAllAuditLogs(): Promise<number> {
+  const [result] = await pool.execute<ResultSetHeader>(
+    'DELETE FROM `admin_audit_logs`'
+  );
+  return result.affectedRows;
 }
 
 export async function recordAuditLog(entry: AuditLogEntry): Promise<void> {

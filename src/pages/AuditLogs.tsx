@@ -1,11 +1,13 @@
 import { useDeferredValue, useState } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, RefreshCw, Search } from 'lucide-react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronLeft, ChevronRight, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { PageTitle } from '@/components/shared/PageTitle';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { api } from '@/services/api';
+import { toast } from '@/components/ui/sonner';
 
 type AuditAction = 'CREATE' | 'UPDATE' | 'DELETE';
 
@@ -59,7 +61,9 @@ export default function AuditLogs() {
   const [search, setSearch] = useState('');
   const [action, setAction] = useState('');
   const [resource, setResource] = useState('');
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const deferredSearch = useDeferredValue(search);
+  const queryClient = useQueryClient();
 
   const auditQuery = useQuery({
     queryKey: ['audit-logs', page, deferredSearch, action, resource],
@@ -77,6 +81,24 @@ export default function AuditLogs() {
   const result = auditQuery.data;
   const logs = result?.items ?? [];
   const totalPages = Math.max(1, result?.totalPages ?? 1);
+  const deleteAllMutation = useMutation({
+    mutationFn: async () => {
+      const response = await api.delete('/audit-logs');
+      const deletedCount = response?.data?.deletedCount;
+      if (typeof deletedCount !== 'number') {
+        throw new Error('The server did not confirm the audit-log deletion.');
+      }
+      return deletedCount;
+    },
+    onSuccess: async (deletedCount) => {
+      setDeleteDialogOpen(false);
+      toast.success(`Deleted ${deletedCount.toLocaleString()} existing audit logs. This action was recorded.`);
+      await queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : 'Failed to delete audit logs.');
+    },
+  });
 
   return (
     <div className="space-y-6">
@@ -87,17 +109,29 @@ export default function AuditLogs() {
             Staff and admin changes from the last 30 days. Values and secrets are not stored.
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => auditQuery.refetch()}
-          disabled={auditQuery.isFetching}
-          aria-label="Refresh audit log"
-          className="gap-2"
-        >
-          <RefreshCw className={`h-4 w-4 ${auditQuery.isFetching ? 'animate-spin' : ''}`} />
-          Refresh
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={() => setDeleteDialogOpen(true)}
+            disabled={deleteAllMutation.isPending}
+            className="gap-2"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            Delete all
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => auditQuery.refetch()}
+            disabled={auditQuery.isFetching}
+            aria-label="Refresh audit log"
+            className="gap-2"
+          >
+            <RefreshCw className={`h-4 w-4 ${auditQuery.isFetching ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-card p-4">
@@ -228,6 +262,15 @@ export default function AuditLogs() {
           </Button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={() => deleteAllMutation.mutate()}
+        title="Delete all audit logs?"
+        description="This permanently deletes every existing audit log, regardless of the current filters. The deletion itself will be recorded."
+        confirmLabel="Delete all"
+      />
     </div>
   );
 }
