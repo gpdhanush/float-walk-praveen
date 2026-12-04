@@ -9,6 +9,7 @@ describe('Health & Metrics', () => {
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ status: 'ok' });
     expect(res.body.timestamp).toBeDefined();
+    expect(Number.isNaN(Date.parse(res.body.startedAt))).toBe(false);
   });
 
   it('GET /metrics returns 200 and uptime', async () => {

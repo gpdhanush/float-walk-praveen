@@ -11,6 +11,8 @@ import { errorHandler } from './interfaces/middlewares/errorHandler.js';
 import { requestLogger } from './interfaces/middlewares/requestLogger.js';
 import { setupSwagger } from './config/swagger.js';
 
+const processStartedAt = new Date().toISOString();
+
 export function createApp() {
   const app = express();
   const backendRoot = path.dirname(fileURLToPath(import.meta.url));
@@ -39,7 +41,11 @@ export function createApp() {
   app.use(requestLogger);
 
   app.get('/health', (_req, res) => {
-    res.json({ status: 'ok', timestamp: new Date().toISOString() });
+    res.json({
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      startedAt: processStartedAt,
+    });
   });
 
   app.get('/metrics', (_req, res) => {
