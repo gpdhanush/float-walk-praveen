@@ -1,0 +1,1 @@
+{"version":3,"file":"verifyCookieOrigin.d.ts","sourceRoot":"","sources":["../../../src/interfaces/middlewares/verifyCookieOrigin.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,OAAO,EAAE,QAAQ,EAAE,YAAY,EAAE,MAAM,SAAS,CAAC;AAM/D,wBAAgB,kBAAkB,CAAC,GAAG,EAAE,OAAO,EAAE,IAAI,EAAE,QAAQ,EAAE,IAAI,EAAE,YAAY,GAAG,IAAI,CAmBzF"}
