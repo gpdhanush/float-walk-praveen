@@ -10,8 +10,56 @@ import { routes } from './interfaces/routes/index.js';
 import { errorHandler } from './interfaces/middlewares/errorHandler.js';
 import { requestLogger } from './interfaces/middlewares/requestLogger.js';
 import { setupSwagger } from './config/swagger.js';
+import { pool } from './infrastructure/db/pool.js';
+import { logger } from './utils/logger.js';
 
 const processStartedAt = new Date().toISOString();
+
+async function getHealthDetails() {
+  const databaseCheckStartedAt = performance.now();
+  let database: { status: 'ok' | 'error'; latencyMs: number };
+
+  try {
+    await pool.execute('SELECT 1');
+    database = {
+      status: 'ok',
+      latencyMs: Math.round(performance.now() - databaseCheckStartedAt),
+    };
+  } catch (error) {
+    logger.error('Health check could not reach the database', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    database = {
+      status: 'error',
+      latencyMs: Math.round(performance.now() - databaseCheckStartedAt),
+    };
+  }
+
+  const memory = process.memoryUsage();
+  return {
+    status: database.status === 'ok' ? 'ok' : 'degraded',
+    timestamp: new Date().toISOString(),
+    startedAt: processStartedAt,
+    uptimeSeconds: Math.floor(process.uptime()),
+    runtime: {
+      nodeVersion: process.version,
+      v8Version: process.versions.v8,
+      platform: process.platform,
+      architecture: process.arch,
+    },
+    process: {
+      pid: process.pid,
+      memoryUsageBytes: {
+        rss: memory.rss,
+        heapTotal: memory.heapTotal,
+        heapUsed: memory.heapUsed,
+        external: memory.external,
+        arrayBuffers: memory.arrayBuffers,
+      },
+    },
+    dependencies: { database },
+  };
+}
 
 export function createApp() {
   const app = express();
@@ -40,12 +88,16 @@ export function createApp() {
   }, express.static(path.join(backendRoot, '..', 'uploads')));
   app.use(requestLogger);
 
-  app.get('/health', (_req, res) => {
-    res.json({
-      status: 'ok',
-      timestamp: new Date().toISOString(),
-      startedAt: processStartedAt,
-    });
+  app.get('/health', async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(await getHealthDetails());
+  });
+
+  app.get('/health/ready', async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const health = await getHealthDetails();
+    const isReady = health.dependencies.database.status === 'ok';
+    res.status(isReady ? 200 : 503).json(health);
   });
 
   app.get('/metrics', (_req, res) => {

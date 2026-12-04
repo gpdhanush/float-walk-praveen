@@ -38,7 +38,6 @@ while (Date.now() < deadline) {
 
     const health = await response.json();
     if (
-      health.status === 'ok' &&
       typeof health.startedAt === 'string' &&
       health.startedAt !== previousStartedAt
     ) {

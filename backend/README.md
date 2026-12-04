@@ -81,7 +81,8 @@ For a deployed LiteSpeed/Passenger app, run `npm run restart:litespeed` from the
 
 - API: http://localhost:3001
 - Swagger: http://localhost:3001/api-docs
-- Health: http://localhost:3001/health
+- Health details (process/runtime/database): http://localhost:3001/health
+- Readiness (returns 503 if the database is unavailable): http://localhost:3001/health/ready
 - Metrics: http://localhost:3001/metrics
 
 ## API Overview
