@@ -39,7 +39,7 @@ const webLinks = [
 ];
 
 const sidebarLinkClass =
-  'sidebar-nav-link flex items-center gap-2 rounded-[10px] border-r-4 border-transparent px-2 text-[13px] font-medium text-slate-600 transition-colors duration-150 hover:bg-indigo-50 hover:text-indigo-700 dark:text-sidebar-foreground dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300';
+  'sidebar-nav-link flex items-center gap-2 rounded-[5px] border-r-4 border-transparent px-2 text-[13px] font-medium text-slate-600 transition-colors duration-150 hover:bg-indigo-50 hover:text-indigo-700 dark:text-sidebar-foreground dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300';
 
 function isSidebarLinkActive(pathname: string, route: string): boolean {
   if (route === '/') return pathname === route;

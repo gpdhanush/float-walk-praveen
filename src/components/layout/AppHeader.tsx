@@ -134,7 +134,7 @@ export function AppHeader({ collapsed, onToggleSidebar }: { collapsed: boolean; 
               <ChevronDown className="h-4 w-4 text-muted-foreground" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 rounded-none">
+          <DropdownMenuContent align="end" className="w-48 rounded-[5px]">
             <DropdownMenuItem className="text-destructive focus:bg-destructive focus:text-destructive-foreground" onClick={() => setShowLogoutConfirm(true)}><LogOut className="mr-2 h-4 w-4" />Logout</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

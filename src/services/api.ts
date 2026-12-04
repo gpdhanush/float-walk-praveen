@@ -108,14 +108,18 @@ async function handleResponse(
   return response.json();
 }
 
-async function request(makeRequest: () => Promise<Response>, canRefresh = true): Promise<any> {
+async function request(
+  makeRequest: () => Promise<Response>,
+  canRefresh = true,
+  showGlobalLoader = true
+): Promise<any> {
   const { startRequest, finishRequest } = useLoadingStore.getState();
-  startRequest();
+  if (showGlobalLoader) startRequest();
   try {
     const response = await makeRequest();
     return await handleResponse(response, makeRequest, canRefresh);
   } finally {
-    finishRequest();
+    if (showGlobalLoader) finishRequest();
   }
 }
 
@@ -134,7 +138,9 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
-      return request(makeRequest, endpoint !== '/auth/refresh' && endpoint !== '/auth/login');
+    const isAuthRequest = endpoint === '/auth/login' || endpoint === '/auth/refresh';
+    const canRefresh = !isAuthRequest;
+    return request(makeRequest, canRefresh, !isAuthRequest);
   },
   put: async (endpoint: string, data: any) => {
     const makeRequest = () => fetch(`${API_URL}${endpoint}`, {

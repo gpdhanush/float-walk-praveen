@@ -97,7 +97,7 @@ export default function Login() {
             <p className="mt-1 text-sm text-slate-500">Sign in to continue to your workspace.</p>
           </div>
 
-          <div className="rounded-[10px] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-9">
+          <div className="rounded-[5px] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-9">
             <div className="mb-8">
               <p className="text-sm font-semibold text-indigo-700">Float Walk Admin</p>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-950">
@@ -128,7 +128,7 @@ export default function Login() {
                   disabled={isLoading}
                   aria-invalid={!!fieldErrors.email}
                   aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
-                  className={`h-12 rounded-[10px] border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:ring-indigo-600 ${fieldErrors.email ? 'border-destructive focus-visible:ring-destructive' : ''}`}
+                  className={`h-12 rounded-[5px] border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:ring-indigo-600 ${fieldErrors.email ? 'border-destructive focus-visible:ring-destructive' : ''}`}
                 />
                 {fieldErrors.email && (
                   <p id="login-email-error" className="text-sm text-destructive" role="alert">
@@ -155,7 +155,7 @@ export default function Login() {
                     disabled={isLoading}
                     aria-invalid={!!fieldErrors.password}
                     aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
-                    className={`h-12 rounded-[10px] border-slate-200 bg-white pr-12 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:ring-indigo-600 ${fieldErrors.password ? 'border-destructive focus-visible:ring-destructive' : ''}`}
+                    className={`h-12 rounded-[5px] border-slate-200 bg-white pr-12 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:ring-indigo-600 ${fieldErrors.password ? 'border-destructive focus-visible:ring-destructive' : ''}`}
                   />
                   <button
                     type="button"
