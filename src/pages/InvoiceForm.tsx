@@ -326,6 +326,7 @@ export default function InvoiceForm() {
           status: effectiveStatus,
           type: effectiveType,
           notes,
+          date: invoiceDate,
           items: formattedItems,
           subtotal,
           gstPercent: gst,

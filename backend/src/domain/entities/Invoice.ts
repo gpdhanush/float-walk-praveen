@@ -18,5 +18,6 @@ export interface Invoice extends BaseEntity {
   advancePaid?: number;
   balanceDue?: number;
   notes: string | null;
+  date?: string;
   createdBy: string;
 }

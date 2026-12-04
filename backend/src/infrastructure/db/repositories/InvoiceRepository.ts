@@ -22,12 +22,13 @@ export class InvoiceRepository implements IInvoiceRepository {
     try {
       console.log("[InvoiceRepository] Attempting to insert invoice:", id);
       await pool.execute(
-        `INSERT INTO invoices (id, code, customer_id, status, type, total_amount, paid_amount, subtotal, gst_percent, gst_amount, notes, created_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO invoices (id, code, customer_id, invoice_date, status, type, total_amount, paid_amount, subtotal, gst_percent, gst_amount, notes, created_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           id,
           data.code,
           data.customerId,
+          data.date || null,
           data.status,
           data.type || "Invoice",
           totalAmount,
@@ -60,7 +61,7 @@ export class InvoiceRepository implements IInvoiceRepository {
               i.paid_amount AS paidAmount, i.paid_amount AS advancePaid,
               (i.total_amount - i.paid_amount) AS balanceDue,
               i.subtotal, i.gst_percent AS gstPercent, i.gst_amount AS gstAmount,
-              i.notes, i.created_at AS createdAt, DATE(i.created_at) as date,
+              i.notes, i.created_at AS createdAt, COALESCE(i.invoice_date, DATE(i.created_at)) AS date,
               i.created_by AS createdBy
        FROM invoices i
        LEFT JOIN customers c ON i.customer_id = c.id
@@ -90,7 +91,7 @@ export class InvoiceRepository implements IInvoiceRepository {
               i.paid_amount AS paidAmount, i.paid_amount AS advancePaid,
               (i.total_amount - i.paid_amount) AS balanceDue,
               i.subtotal, i.gst_percent AS gstPercent, i.gst_amount AS gstAmount,
-              i.notes, i.created_at AS createdAt, DATE(i.created_at) as date,
+              i.notes, i.created_at AS createdAt, COALESCE(i.invoice_date, DATE(i.created_at)) AS date,
               i.created_by AS createdBy
        FROM invoices i
        LEFT JOIN customers c ON i.customer_id = c.id
@@ -121,7 +122,7 @@ export class InvoiceRepository implements IInvoiceRepository {
               i.status, i.total_amount AS totalAmount, i.total_amount AS grandTotal, 
               i.paid_amount AS paidAmount, i.paid_amount AS advancePaid,
               (i.total_amount - i.paid_amount) AS balanceDue,
-              i.notes, i.created_at AS createdAt, DATE(i.created_at) as date,
+              i.notes, i.created_at AS createdAt, COALESCE(i.invoice_date, DATE(i.created_at)) AS date,
               i.created_by AS createdBy
        FROM invoices i
        LEFT JOIN customers c ON i.customer_id = c.id
@@ -161,11 +162,11 @@ export class InvoiceRepository implements IInvoiceRepository {
       params.push(filter.status);
     }
     if (filter.fromDate) {
-      where += " AND i.created_at >= ?";
+      where += " AND COALESCE(i.invoice_date, DATE(i.created_at)) >= ?";
       params.push(filter.fromDate);
     }
     if (filter.toDate) {
-      where += " AND i.created_at <= ?";
+      where += " AND COALESCE(i.invoice_date, DATE(i.created_at)) <= ?";
       params.push(filter.toDate);
     }
 
@@ -182,7 +183,7 @@ export class InvoiceRepository implements IInvoiceRepository {
               i.paid_amount AS paidAmount, i.paid_amount AS advancePaid,
               (i.total_amount - i.paid_amount) AS balanceDue,
               i.subtotal, i.gst_percent AS gstPercent, i.gst_amount AS gstAmount,
-              i.notes, i.created_at AS createdAt, DATE(i.created_at) as date,
+              i.notes, i.created_at AS createdAt, COALESCE(i.invoice_date, DATE(i.created_at)) AS date,
               i.created_by AS createdBy
        FROM invoices i
        LEFT JOIN customers c ON i.customer_id = c.id
@@ -220,6 +221,7 @@ export class InvoiceRepository implements IInvoiceRepository {
       subtotal: "subtotal",
       gstPercent: "gst_percent",
       gstAmount: "gst_amount",
+      date: "invoice_date",
     };
 
     // Fields that should be ignored (not saved to DB)
@@ -239,7 +241,6 @@ export class InvoiceRepository implements IInvoiceRepository {
       "customerEmail",
       "customerAddress",
       "invoiceNumber",
-      "date",
     ];
 
     for (const [k, v] of Object.entries(data)) {

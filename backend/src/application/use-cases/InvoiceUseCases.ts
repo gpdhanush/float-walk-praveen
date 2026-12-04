@@ -56,6 +56,7 @@ export class InvoiceUseCases {
     gstAmount?: number;
     grandTotal?: number;
     advancePaid?: number;
+    date?: string;
   }): Promise<Invoice> {
     console.log(
       "[InvoiceUseCases] create called with items:",
@@ -90,6 +91,7 @@ export class InvoiceUseCases {
       paidAmount,
       notes: data.notes ?? null,
       createdBy: data.createdBy,
+      date: data.date,
     });
 
     console.log("[InvoiceUseCases] Invoice created, ID:", invoice.id);
@@ -241,6 +243,7 @@ export class InvoiceUseCases {
       gstAmount?: number;
       grandTotal?: number;
       advancePaid?: number;
+      date?: string;
     },
   ): Promise<Invoice | null> {
     console.log("[InvoiceUseCases] update called for invoice:", id);
@@ -252,6 +255,7 @@ export class InvoiceUseCases {
       subtotal: data.subtotal,
       gstPercent: data.gstPercent,
       gstAmount: data.gstAmount,
+      date: data.date,
       itemsCount: data.items?.length || 0,
     });
 
@@ -285,6 +289,7 @@ export class InvoiceUseCases {
       subtotal: data.subtotal,
       gstPercent: data.gstPercent,
       gstAmount: data.gstAmount,
+      date: data.date,
     });
 
     console.log("[InvoiceUseCases] Invoice updated in DB:", updated?.id);

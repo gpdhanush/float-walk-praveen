@@ -574,6 +574,7 @@ CREATE TABLE `invoices` (
   `code` varchar(20) NOT NULL,
   `type` varchar(50) DEFAULT 'Invoice',
   `customer_id` char(36) NOT NULL,
+  `invoice_date` date DEFAULT NULL,
   `status` enum('paid','pending','partial','hold') NOT NULL DEFAULT 'pending',
   `total_amount` decimal(14,2) NOT NULL DEFAULT 0.00,
   `paid_amount` decimal(14,2) NOT NULL DEFAULT 0.00,

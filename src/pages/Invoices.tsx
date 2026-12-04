@@ -58,8 +58,8 @@ export default function Invoices() {
 
   // Sort invoices by date in descending order (newest first)
   const sortedInvoices = [...invoices].sort((a, b) => {
-    const dateA = new Date(a.created_at || a.date).getTime();
-    const dateB = new Date(b.created_at || b.date).getTime();
+    const dateA = new Date(a.date || a.created_at).getTime();
+    const dateB = new Date(b.date || b.created_at).getTime();
     return dateB - dateA; // Descending order
   });
 
@@ -67,9 +67,9 @@ export default function Invoices() {
     { key: 'sno', header: 'S.No', render: (_: Invoice, index: number) => index + 1 },
     { key: 'invoiceNumber', header: 'Invoice #' },
     { 
-      key: 'created_at', 
+      key: 'date',
       header: t('date', language), 
-      render: (i: Invoice) => formatDate(i.created_at || i.date)
+      render: (i: Invoice) => formatDate(i.date || i.created_at)
     },
     { key: 'customerName', header: 'Customer', align: 'left' as const },
     { key: 'grandTotal', header: t('total', language), render: (i: Invoice) => `₹${Number(i.totalAmount || i.grandTotal || 0).toLocaleString('en-IN')}` },

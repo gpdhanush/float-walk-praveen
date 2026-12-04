@@ -38,13 +38,13 @@ export default defineConfig(({ mode }) => ({
         scope: "/",
         icons: [
           {
-            src: "/pwa-icon.svg",
+            src: "/favicon.svg",
             sizes: "any",
             type: "image/svg+xml",
             purpose: "any",
           },
           {
-            src: "/pwa-maskable.svg",
+            src: "/favicon.svg",
             sizes: "any",
             type: "image/svg+xml",
             purpose: "maskable",
@@ -55,7 +55,7 @@ export default defineConfig(({ mode }) => ({
         mode: "production",
         cleanupOutdatedCaches: true,
         globPatterns: ["**/*.{js,css,html,svg,ico,woff2}"],
-        globIgnores: ["favicon.svg", "pwa-icon.svg", "pwa-maskable.svg"],
+        globIgnores: ["favicon.svg"],
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {

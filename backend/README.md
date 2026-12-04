@@ -68,6 +68,8 @@ mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS styleflow_retail;"
 npm run migrate
 ```
 
+For an existing database, run `../database/migrations/2026-12-04-add-invoice-date.sql` once to add invoice-date storage.
+
 ### Install & Run
 
 ```bash
