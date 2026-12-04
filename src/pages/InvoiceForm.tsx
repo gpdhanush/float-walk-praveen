@@ -10,7 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { Trash2, ArrowLeft } from 'lucide-react';
 import { toast } from '@/components/ui/sonner';
 import { PageTitle } from '@/components/shared/PageTitle';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DatePicker } from '@/components/ui/date-time-picker';
 import {
@@ -95,7 +95,7 @@ export default function InvoiceForm() {
       setNotes(existingInvoice.notes || '');
       setType(existingInvoice.type || 'Invoice');
       setStatus(existingInvoice.status || 'paid');
-      setInvoiceDate(existingInvoice.date ? format(new Date(existingInvoice.date), 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd'));
+      setInvoiceDate(existingInvoice.date ? format(parseISO(existingInvoice.date), 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd'));
       
       console.log('[InvoiceForm] Loaded values:', {
         gst: (existingInvoice as any).gstPercent ?? (existingInvoice as any).gst_percent,
@@ -309,6 +309,7 @@ export default function InvoiceForm() {
         console.log('[InvoiceForm] Update data:', {
           status: effectiveStatus,
           type: effectiveType,
+          date: invoiceDate,
           subtotal,
           gst,
           gstAmount,

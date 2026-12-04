@@ -389,6 +389,7 @@ export const useDataStore = create<DataState>((set, get) => ({
   },
   updateInvoice: async (id, inv) => {
     console.log('[dataStore] updateInvoice called for ID:', id);
+    console.log('[dataStore] Invoice date sent to API:', inv.date);
     console.log('[dataStore] Update data items:', inv.items?.length || 0);
     console.log('[dataStore] Items:', inv.items?.map(i => ({ name: i.productName, qty: i.quantity })));
 

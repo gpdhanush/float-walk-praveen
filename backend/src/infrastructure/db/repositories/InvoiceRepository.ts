@@ -61,7 +61,7 @@ export class InvoiceRepository implements IInvoiceRepository {
               i.paid_amount AS paidAmount, i.paid_amount AS advancePaid,
               (i.total_amount - i.paid_amount) AS balanceDue,
               i.subtotal, i.gst_percent AS gstPercent, i.gst_amount AS gstAmount,
-              i.notes, i.created_at AS createdAt, COALESCE(i.invoice_date, DATE(i.created_at)) AS date,
+              i.notes, i.created_at AS createdAt, DATE_FORMAT(COALESCE(i.invoice_date, DATE(i.created_at)), '%Y-%m-%d') AS date,
               i.created_by AS createdBy
        FROM invoices i
        LEFT JOIN customers c ON i.customer_id = c.id
@@ -91,7 +91,7 @@ export class InvoiceRepository implements IInvoiceRepository {
               i.paid_amount AS paidAmount, i.paid_amount AS advancePaid,
               (i.total_amount - i.paid_amount) AS balanceDue,
               i.subtotal, i.gst_percent AS gstPercent, i.gst_amount AS gstAmount,
-              i.notes, i.created_at AS createdAt, COALESCE(i.invoice_date, DATE(i.created_at)) AS date,
+              i.notes, i.created_at AS createdAt, DATE_FORMAT(COALESCE(i.invoice_date, DATE(i.created_at)), '%Y-%m-%d') AS date,
               i.created_by AS createdBy
        FROM invoices i
        LEFT JOIN customers c ON i.customer_id = c.id
@@ -122,7 +122,7 @@ export class InvoiceRepository implements IInvoiceRepository {
               i.status, i.total_amount AS totalAmount, i.total_amount AS grandTotal, 
               i.paid_amount AS paidAmount, i.paid_amount AS advancePaid,
               (i.total_amount - i.paid_amount) AS balanceDue,
-              i.notes, i.created_at AS createdAt, COALESCE(i.invoice_date, DATE(i.created_at)) AS date,
+              i.notes, i.created_at AS createdAt, DATE_FORMAT(COALESCE(i.invoice_date, DATE(i.created_at)), '%Y-%m-%d') AS date,
               i.created_by AS createdBy
        FROM invoices i
        LEFT JOIN customers c ON i.customer_id = c.id
@@ -183,7 +183,7 @@ export class InvoiceRepository implements IInvoiceRepository {
               i.paid_amount AS paidAmount, i.paid_amount AS advancePaid,
               (i.total_amount - i.paid_amount) AS balanceDue,
               i.subtotal, i.gst_percent AS gstPercent, i.gst_amount AS gstAmount,
-              i.notes, i.created_at AS createdAt, COALESCE(i.invoice_date, DATE(i.created_at)) AS date,
+              i.notes, i.created_at AS createdAt, DATE_FORMAT(COALESCE(i.invoice_date, DATE(i.created_at)), '%Y-%m-%d') AS date,
               i.created_by AS createdBy
        FROM invoices i
        LEFT JOIN customers c ON i.customer_id = c.id

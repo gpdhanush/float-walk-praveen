@@ -5,7 +5,7 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Printer, Download, MessageCircle, ArrowLeft, Edit, Trash2 } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { InvoicePrintContent } from '@/components/shared/InvoicePrintContent';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toast } from '@/components/ui/sonner';
@@ -44,7 +44,7 @@ export default function InvoiceView() {
 
   if (!inv) return <div className="p-8 text-center text-muted-foreground">Invoice not found</div>;
 
-  const formattedDate = (() => { try { return format(new Date(inv.date || (inv as any).createdAt), 'dd-MMM-yyyy'); } catch { return inv.date; } })();
+  const formattedDate = (() => { try { return format(parseISO(String(inv.date || (inv as any).createdAt)), 'dd-MMM-yyyy'); } catch { return inv.date; } })();
 
   const handlePrint = () => window.open(`/invoice/print/${inv.id}`, '_blank', 'noopener,noreferrer');
 

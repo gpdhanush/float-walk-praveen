@@ -1,7 +1,7 @@
 import { useDataStore, Invoice } from "@/stores/dataStore";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { t } from "@/lib/i18n";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { getLogoUrl } from "@/lib/utils/logoUtils";
 import { numberToWords } from "@/lib/utils/numberToWords";
 import { useState } from "react";
@@ -14,7 +14,7 @@ export function InvoicePrintContent({ invoice }: { invoice: Invoice }) {
   const formattedDate = (() => {
     try {
       return format(
-        new Date(inv.date || (inv as any).createdAt),
+        parseISO(String(inv.date || (inv as any).createdAt)),
         "dd-MMM-yyyy",
       );
     } catch {

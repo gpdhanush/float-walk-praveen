@@ -10,6 +10,7 @@ import { toast } from '../components/ui/sonner';
 import { useNavigate } from 'react-router-dom';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { PageTitle } from '@/components/shared/PageTitle';
+import { format, parseISO } from 'date-fns';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -49,11 +50,10 @@ export default function Invoices() {
 
   // Format date as dd-MMM-yyyy
   const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = date.toLocaleString('en-US', { month: 'short' });
-    const year = date.getFullYear();
-    return `${day}-${month}-${year}`;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(dateString)
+      ? parseISO(dateString)
+      : new Date(dateString);
+    return format(date, 'dd-MMM-yyyy');
   };
 
   // Sort invoices by date in descending order (newest first)

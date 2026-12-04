@@ -55,6 +55,7 @@ export async function updateInvoice(
       "[InvoiceController] updateInvoice called for ID:",
       getParamId(req),
     );
+    console.log("[InvoiceController] Invoice date received:", req.body.date);
     console.log(
       "[InvoiceController] Items received:",
       req.body.items?.length || 0,

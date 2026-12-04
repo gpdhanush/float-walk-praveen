@@ -77,7 +77,7 @@ npm install
 npm run dev
 ```
 
-For a deployed LiteSpeed/Passenger app, run `npm run build` after deployment, then `npm run restart:litespeed` from the backend directory. This writes `tmp/restart.txt`; LiteSpeed activation is deferred, so verify the app separately at `/health` and in its logs.
+For a deployed LiteSpeed/Passenger app, run `npm run restart:litespeed` from the backend directory after deploying the updated source. It builds `dist/` and writes `tmp/restart.txt`; LiteSpeed activation is deferred, so verify the app separately at `/health` and in its logs.
 
 - API: http://localhost:3001
 - Swagger: http://localhost:3001/api-docs
