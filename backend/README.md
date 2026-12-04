@@ -77,7 +77,9 @@ npm install
 npm run dev
 ```
 
-For a deployed LiteSpeed/Passenger app, run `npm run restart:litespeed` from the backend directory after deploying the updated source. It builds `dist/`, writes `tmp/restart.txt` under `LITESPEED_APP_ROOT`, `PASSENGER_APP_ROOT`, or (by default) the backend directory, then polls `/health` until the process start time changes. Set `LITESPEED_APP_ROOT` to cPanel's application root (relative paths are resolved from the account home) and `LITESPEED_HEALTH_URL` if the defaults do not match your deployment. The command exits with an error if it cannot verify a new instance within 30 seconds.
+Build the backend on a machine with development dependencies installed, then deploy the generated `backend/dist/` directory to the application root. The cPanel Node.js environment may not include TypeScript, so do not build there.
+
+After deploying `dist/`, run `npm run restart:litespeed` from the cPanel backend directory. It writes `tmp/restart.txt` under `LITESPEED_APP_ROOT`, `PASSENGER_APP_ROOT`, or (by default) the backend directory, then polls `/health` until the process start time changes. Set `LITESPEED_APP_ROOT` to cPanel's application root (relative paths are resolved from the account home) and `LITESPEED_HEALTH_URL` if the defaults do not match your deployment. The command exits with an error if it cannot verify a new instance within 30 seconds.
 
 - API: http://localhost:3001
 - Swagger: http://localhost:3001/api-docs
