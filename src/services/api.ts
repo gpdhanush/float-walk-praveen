@@ -10,8 +10,7 @@ let failedQueue: Array<{ resolve: (value?: any) => void; reject: (reason?: any) 
 export const expireSession = () => {
   if (isRedirectingToLogin) return;
   isRedirectingToLogin = true;
-  useAuthStore.getState().logout();
-  localStorage.removeItem('auth-store');
+  useAuthStore.getState().clearSession();
   window.location.replace('/login');
 };
 
@@ -26,60 +25,13 @@ const processQueue = (error: any = null) => {
   failedQueue = [];
 };
 
-const getAuthData = () => {
-  const authStore = localStorage.getItem('auth-store');
-  if (authStore) {
-    try {
-      const { state } = JSON.parse(authStore);
-      return state;
-    } catch (e) {
-      console.error('Error parsing auth store', e);
-    }
-  }
-  return null;
-};
-
-const updateAuthTokens = (newToken: string, newRefreshToken?: string) => {
-  useAuthStore.setState((state) => ({
-    ...state,
-    token: newToken,
-    ...(newRefreshToken ? { refreshToken: newRefreshToken } : {}),
-  }));
-  const authStore = localStorage.getItem('auth-store');
-  if (authStore) {
-    try {
-      const parsed = JSON.parse(authStore);
-      parsed.state.token = newToken;
-      if (newRefreshToken) parsed.state.refreshToken = newRefreshToken;
-      localStorage.setItem('auth-store', JSON.stringify(parsed));
-    } catch (e) {
-      console.error('Error updating auth token', e);
-    }
-  }
-};
-
-const getHeaders = () => {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-  const authData = getAuthData();
-  if (authData?.token) {
-    headers['Authorization'] = `Bearer ${authData.token}`;
-  }
-  return headers;
-};
-
-async function refreshAccessToken(): Promise<string | null> {
-  const authData = getAuthData();
-  if (!authData?.refreshToken) {
-    return null;
-  }
-
+async function refreshAccessToken(): Promise<boolean> {
   try {
     const response = await fetch(`${API_URL}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken: authData.refreshToken }),
+      credentials: 'include',
+      body: JSON.stringify({}),
     });
 
     if (!response.ok) {
@@ -87,24 +39,25 @@ async function refreshAccessToken(): Promise<string | null> {
     }
 
     const data = await response.json();
-    const newAccessToken = data.data?.accessToken || data.accessToken;
-    const newRefreshToken = data.data?.refreshToken || data.refreshToken;
-    
-    if (newAccessToken) {
-      updateAuthTokens(newAccessToken, newRefreshToken);
-      return newAccessToken;
-    }
-    return null;
+    const user = data.data?.user;
+    if (!user) return false;
+
+    useAuthStore.getState().setAuthenticatedUser(user);
+    return true;
   } catch (error) {
     console.error('Token refresh failed:', error);
-    return null;
+    return false;
   }
 }
 
-async function handleResponse(response: Response, retryFn?: () => Promise<Response>): Promise<any> {
+async function handleResponse(
+  response: Response,
+  retryFn?: () => Promise<Response>,
+  canRefresh = true
+): Promise<any> {
   if (response.status === 401 && retryFn) {
     // If we are already on the login page, don't try to refresh or redirect
-    if (window.location.pathname === '/login') {
+    if (window.location.pathname === '/login' || !canRefresh) {
         return null;
     }
 
@@ -112,9 +65,9 @@ async function handleResponse(response: Response, retryFn?: () => Promise<Respon
     if (!isRefreshing) {
       isRefreshing = true;
       try {
-        const newToken = await refreshAccessToken();
+        const refreshed = await refreshAccessToken();
         
-        if (newToken) {
+        if (refreshed) {
           processQueue();
           isRefreshing = false;
           const retryResponse = await retryFn();
@@ -155,12 +108,12 @@ async function handleResponse(response: Response, retryFn?: () => Promise<Respon
   return response.json();
 }
 
-async function request(makeRequest: () => Promise<Response>): Promise<any> {
+async function request(makeRequest: () => Promise<Response>, canRefresh = true): Promise<any> {
   const { startRequest, finishRequest } = useLoadingStore.getState();
   startRequest();
   try {
     const response = await makeRequest();
-    return await handleResponse(response, makeRequest);
+    return await handleResponse(response, makeRequest, canRefresh);
   } finally {
     finishRequest();
   }
@@ -168,21 +121,26 @@ async function request(makeRequest: () => Promise<Response>): Promise<any> {
 
 export const api = {
   get: async (endpoint: string) => {
-      const makeRequest = () => fetch(`${API_URL}${endpoint}`, { headers: getHeaders() });
+      const makeRequest = () => fetch(`${API_URL}${endpoint}`, {
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+      });
       return request(makeRequest);
   },
   post: async (endpoint: string, data: any) => {
     const makeRequest = () => fetch(`${API_URL}${endpoint}`, {
       method: 'POST',
-      headers: getHeaders(),
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
-      return request(makeRequest);
+      return request(makeRequest, endpoint !== '/auth/refresh' && endpoint !== '/auth/login');
   },
   put: async (endpoint: string, data: any) => {
     const makeRequest = () => fetch(`${API_URL}${endpoint}`, {
       method: 'PUT',
-      headers: getHeaders(),
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
       return request(makeRequest);
@@ -190,7 +148,8 @@ export const api = {
   patch: async (endpoint: string, data: any) => {
     const makeRequest = () => fetch(`${API_URL}${endpoint}`, {
       method: 'PATCH',
-      headers: getHeaders(),
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
       return request(makeRequest);
@@ -198,7 +157,8 @@ export const api = {
   delete: async (endpoint: string) => {
     const makeRequest = () => fetch(`${API_URL}${endpoint}`, {
       method: 'DELETE',
-      headers: getHeaders(),
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
     });
       return request(makeRequest);
   },

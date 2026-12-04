@@ -3,7 +3,7 @@ import type {
   IInvoiceRepository,
   FindInvoicesFilter,
 } from '../../../domain/repositories/IInvoiceRepository.js';
-import { pool, selectRows } from '../pool.js';
+import { execute, pool, selectRows } from '../pool.js';
 import { mapRow, mapRows } from '../rowMapper.js';
 import { randomUUID } from 'crypto';
 
@@ -29,7 +29,7 @@ export class InvoiceRepository implements IInvoiceRepository {
     const balance = total - paid;
     const dbStatus = statusToDb[data.status as keyof typeof statusToDb] || data.status;
 
-    await pool.execute(
+    await execute(
       `INSERT INTO invoices (id, invoice_code, customer_id, status, total, subtotal, gst_percent, gst_amount, advance_paid, balance)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
@@ -190,7 +190,7 @@ export class InvoiceRepository implements IInvoiceRepository {
     }
     if (fields.length === 0) return this.findById(id);
     values.push(id);
-    await pool.execute(
+    await execute(
       `UPDATE invoices SET ${fields.join(', ')} WHERE id = ?`,
       values
     );

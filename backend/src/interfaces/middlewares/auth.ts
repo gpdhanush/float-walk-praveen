@@ -10,10 +10,11 @@ export interface AuthLocals {
 export function authMiddleware(auth: AuthService) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     const authHeader = req.headers.authorization;
+    const cookieToken = req.cookies?.accessToken;
     console.log(`[Auth Middleware] ${req.method} ${req.path}`);
     console.log('[Auth Middleware] Authorization header:', authHeader ? 'Present' : 'Missing');
     
-    const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
+    const token = cookieToken ?? (authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null);
     if (!token) {
       console.error('[Auth Middleware] No token found in request');
       return next(new AppError(ErrorCodes.UNAUTHORIZED, 'Access token required', 401));

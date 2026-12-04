@@ -64,6 +64,22 @@ describe('AuthService', () => {
       expect(result.accessToken).toBeDefined();
       expect(result.refreshToken).toBeDefined();
       expect(result.expiresIn).toBeGreaterThan(0);
+      expect(result.rememberMe).toBe(false);
+    });
+
+    it('preserves the remember-me setting when rotating refresh tokens', async () => {
+      const bcrypt = await import('bcrypt');
+      const hash = await bcrypt.hash('password123!', 12);
+      (mockUserRepo.findByEmail as jest.Mock).mockResolvedValue({
+        ...mockUser,
+        passwordHash: hash,
+      });
+
+      const loginResult = await authService.login('admin@test.com', 'password123!', true);
+      const refreshedResult = await authService.refreshTokens(loginResult.refreshToken);
+
+      expect(loginResult.rememberMe).toBe(true);
+      expect(refreshedResult.rememberMe).toBe(true);
     });
 
     it('throws when user not found', async () => {

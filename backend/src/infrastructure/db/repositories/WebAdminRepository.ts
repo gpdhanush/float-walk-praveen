@@ -1,4 +1,4 @@
-import { pool, selectRows } from '../pool.js';
+import { execute, pool, selectRows } from '../pool.js';
 
 export type WebResource =
   | 'enquiries'
@@ -90,7 +90,7 @@ export class WebAdminRepository {
     const definition = this.definition(resource);
     const fields = Object.keys(data).filter((key) => definition.columns.includes(key));
     const placeholders = fields.map(() => '?').join(', ');
-    const [result] = await pool.execute(
+    const [result] = await execute(
       `INSERT INTO ${definition.table} (${fields.join(', ')}) VALUES (${placeholders})`,
       fields.map((field) => normalizeDateOnly(data[field]) ?? null),
     );
@@ -104,7 +104,7 @@ export class WebAdminRepository {
     const definition = this.definition(resource);
     const fields = Object.keys(data).filter((key) => definition.columns.includes(key));
     if (fields.length) {
-      await pool.execute(
+      await execute(
         `UPDATE ${definition.table} SET ${fields.map((field) => `${field} = ?`).join(', ')} WHERE ${definition.primaryKey} = ?`,
         [...fields.map((field) => normalizeDateOnly(data[field]) ?? null), id],
       );

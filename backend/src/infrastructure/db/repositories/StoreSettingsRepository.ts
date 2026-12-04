@@ -1,6 +1,6 @@
 import type { StoreSettings } from '../../../domain/entities/StoreSettings.js';
 import type { IStoreSettingsRepository } from '../../../domain/repositories/IStoreSettingsRepository.js';
-import { pool, selectRows } from '../pool.js';
+import { execute, pool, selectRows } from '../pool.js';
 import { mapRow } from '../rowMapper.js';
 import { randomUUID } from 'crypto';
 
@@ -42,7 +42,7 @@ export class StoreSettingsRepository implements IStoreSettingsRepository {
       }
       if (fields.length > 0) {
         values.push(existing.id);
-        await pool.execute(
+        await execute(
           `UPDATE store_settings SET ${fields.join(', ')}, updated_at = NOW(3) WHERE id = ?`,
           values
         );

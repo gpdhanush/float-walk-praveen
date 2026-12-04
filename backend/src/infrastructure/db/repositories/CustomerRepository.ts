@@ -3,14 +3,14 @@ import type {
   ICustomerRepository,
   FindCustomersFilter,
 } from '../../../domain/repositories/ICustomerRepository.js';
-import { pool, selectRows } from '../pool.js';
+import { execute, pool, selectRows } from '../pool.js';
 import { mapRow, mapRows } from '../rowMapper.js';
 import { randomUUID } from 'crypto';
 
 export class CustomerRepository implements ICustomerRepository {
   async create(data: Omit<Customer, 'createdAt' | 'updatedAt' | 'deletedAt'>): Promise<Customer> {
     const id = data.id ?? randomUUID();
-    await pool.execute(
+    await execute(
       `INSERT INTO customers (id, name, mobile, whatsapp, alt_contact, email, gender, address, notes, deleted_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
       [
@@ -107,7 +107,7 @@ export class CustomerRepository implements ICustomerRepository {
     }
     if (fields.length === 0) return this.findById(id);
     values.push(id);
-    await pool.execute(
+    await execute(
       `UPDATE customers SET ${fields.join(', ')} WHERE id = ? AND deleted_at IS NULL`,
       values
     );

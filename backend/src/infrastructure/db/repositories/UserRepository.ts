@@ -3,7 +3,7 @@ import type {
   IUserRepository,
   FindUsersFilter,
 } from "../../../domain/repositories/IUserRepository.js";
-import { pool, selectRows } from "../pool.js";
+import { execute, pool, selectRows } from "../pool.js";
 import { mapRow, mapRows } from "../rowMapper.js";
 import { randomUUID } from "crypto";
 
@@ -144,7 +144,7 @@ export class UserRepository implements IUserRepository {
     values.push(id);
 
     try {
-      const [result] = await pool.execute(
+      const [result] = await execute(
         `UPDATE users SET ${fields.join(", ")} WHERE id = ?`,
         values,
       );

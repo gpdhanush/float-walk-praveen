@@ -7,7 +7,7 @@ import type {
   IInvoiceRepository,
   FindInvoicesFilter,
 } from "../../../domain/repositories/IInvoiceRepository.js";
-import { pool, selectRows } from "../pool.js";
+import { execute, pool, selectRows } from "../pool.js";
 import { mapRow, mapRows } from "../rowMapper.js";
 import { randomUUID } from "crypto";
 
@@ -265,7 +265,7 @@ export class InvoiceRepository implements IInvoiceRepository {
     const query = `UPDATE invoices SET ${fields.join(", ")} WHERE id = ?`;
     console.log("[InvoiceRepository] SQL Query:", query);
 
-    await pool.execute(query, values);
+    await execute(query, values);
 
     console.log(
       "[InvoiceRepository] Update completed, fetching updated invoice",

@@ -22,13 +22,9 @@ export const uploadService = {
       const formData = new FormData();
       formData.append('logo', file, filename);
 
-      const token = getAuthToken();
-
       const response = await fetch(`${API_URL}/upload/logo`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
+        credentials: 'include',
         body: formData,
       });
 
@@ -60,7 +56,7 @@ export const uploadService = {
     formData.append('gallery', file, filename);
     const response = await fetch(`${API_URL}/upload/gallery`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${getAuthToken()}` },
+      credentials: 'include',
       body: formData,
     });
     if (!response.ok) {
@@ -75,16 +71,3 @@ export const uploadService = {
     }
   },
 };
-
-function getAuthToken(): string {
-  const authStore = localStorage.getItem('auth-store');
-  if (authStore) {
-    try {
-      const { state } = JSON.parse(authStore);
-      return state?.token || '';
-    } catch (e) {
-      console.error('Error parsing auth store', e);
-    }
-  }
-  return '';
-}

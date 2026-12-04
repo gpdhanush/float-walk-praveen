@@ -3,14 +3,14 @@ import type {
   IExpenseRepository,
   FindExpensesFilter,
 } from '../../../domain/repositories/IExpenseRepository.js';
-import { pool, selectRows } from '../pool.js';
+import { execute, pool, selectRows } from '../pool.js';
 import { mapRow, mapRows } from '../rowMapper.js';
 import { randomUUID } from 'crypto';
 
 export class ExpenseRepository implements IExpenseRepository {
   async create(data: Omit<Expense, 'createdAt' | 'updatedAt' | 'deletedAt'>): Promise<Expense> {
     const id = data.id ?? randomUUID();
-    await pool.execute(
+    await execute(
       `INSERT INTO expenses (id, code, category, amount, description, expense_date)
        VALUES (?, ?, ?, ?, ?, ?)`,
       [
@@ -88,7 +88,7 @@ export class ExpenseRepository implements IExpenseRepository {
     }
     if (fields.length === 0) return this.findById(id);
     values.push(id);
-    await pool.execute(
+    await execute(
       `UPDATE expenses SET ${fields.join(', ')}, updated_at = NOW(3) WHERE id = ?`,
       values
     );

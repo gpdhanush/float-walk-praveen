@@ -3,14 +3,14 @@ import type {
   IProductRepository,
   FindProductsFilter,
 } from '../../../domain/repositories/IProductRepository.js';
-import { pool, selectRows } from '../pool.js';
+import { execute, pool, selectRows } from '../pool.js';
 import { mapRow, mapRows } from '../rowMapper.js';
 
 export class ProductRepository implements IProductRepository {
   async create(data: Omit<Product, 'id'> & { id?: number }): Promise<Product> {
     // Prefer AUTO_INCREMENT id; fall back to explicit id if provided.
     const idValue = data.id ?? null;
-    await pool.execute(
+    await execute(
       `INSERT INTO products (id, name, price, description)
        VALUES (?, ?, ?, ?)`,
       [idValue, data.name, data.price, data.description ?? null],
@@ -92,7 +92,7 @@ export class ProductRepository implements IProductRepository {
     if (fields.length === 0) return this.findById(id);
 
     values.push(id);
-    await pool.execute(
+    await execute(
       `UPDATE products SET ${fields.join(', ')} WHERE id = ?`,
       values,
     );

@@ -1,7 +1,7 @@
 import { Toaster as AppToaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useAuthStore } from "@/stores/authStore";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { useDataStore } from "@/stores/dataStore";
@@ -35,6 +35,8 @@ const queryClient = new QueryClient();
 
 function AppContent() {
   const isAuthenticated = useAuthStore(s => s.isAuthenticated);
+  const isAuthInitialized = useAuthStore(s => s.isInitialized);
+  const restoreSession = useAuthStore(s => s.restoreSession);
   const user = useAuthStore(s => s.user);
   const theme = useSettingsStore(s => s.theme);
   const themeColor = useSettingsStore(s => s.themeColor);
@@ -45,22 +47,22 @@ function AppContent() {
   const hasFetchedRef = useRef(false);
   const hasSettingsFetchedRef = useRef(false);
 
+  useEffect(() => {
+    void restoreSession();
+  }, [restoreSession]);
+
   // Fetch settings when authenticated
   useEffect(() => {
     if (isAuthenticated && !isLoaded && !hasSettingsFetchedRef.current) {
       hasSettingsFetchedRef.current = true;
       console.log('User authenticated, fetching settings...');
-      
-      // Delay to ensure token is persisted to localStorage
-      setTimeout(() => {
-        startTransition(() => {
-          fetchSettings().catch(err => {
-            console.error('Failed to fetch settings after login:', err);
-            // Reset flag so it can retry on next render
-            hasSettingsFetchedRef.current = false;
-          });
+
+      startTransition(() => {
+        fetchSettings().catch(err => {
+          console.error('Failed to fetch settings after login:', err);
+          hasSettingsFetchedRef.current = false;
         });
-      }, 300);
+      });
     }
   }, [isAuthenticated, isLoaded, fetchSettings]);
 
@@ -85,6 +87,14 @@ function AppContent() {
   useEffect(() => {
     applyThemeColor(themeColor, theme);
   }, [themeColor, theme]);
+
+  if (!isAuthInitialized) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <ConcentricRingsLoader text="Loading..." />
+      </div>
+    );
+  }
 
   if (!isAuthenticated) return <Login />;
 
@@ -113,6 +123,7 @@ function AppContent() {
           )}
           <Route path="*" element={<NotFound />} />
         </Route>
+        <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="/invoice/print/:id" element={<InvoicePrint />} />
       </Routes>
     </Suspense>

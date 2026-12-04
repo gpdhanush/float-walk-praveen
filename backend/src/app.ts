@@ -9,6 +9,7 @@ import { config } from './config/index.js';
 import { routes } from './interfaces/routes/index.js';
 import { errorHandler } from './interfaces/middlewares/errorHandler.js';
 import { requestLogger } from './interfaces/middlewares/requestLogger.js';
+import { verifyCookieOrigin } from './interfaces/middlewares/verifyCookieOrigin.js';
 import { setupSwagger } from './config/swagger.js';
 import { pool } from './infrastructure/db/pool.js';
 import { logger } from './utils/logger.js';
@@ -79,6 +80,7 @@ export function createApp() {
   app.use(express.json({ limit: '10mb' })); // Increased for base64 image uploads
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
   app.use(cookieParser());
+  app.use('/api', verifyCookieOrigin);
   
   // Serve uploaded files statically with CORS headers
   app.use('/uploads', (_req, res, next) => {

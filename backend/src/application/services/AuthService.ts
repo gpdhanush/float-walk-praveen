@@ -14,6 +14,7 @@ export interface TokenPayload {
   email: string;
   role: string;
   type: 'access' | 'refresh';
+  rememberMe?: boolean;
 }
 
 export interface LoginResult {
@@ -21,6 +22,7 @@ export interface LoginResult {
   accessToken: string;
   refreshToken: string;
   expiresIn: number;
+  rememberMe: boolean;
 }
 
 export class AuthService {
@@ -52,7 +54,7 @@ export class AuthService {
     return bcrypt.compare(plain, hash);
   }
 
-  async login(email: string, password: string): Promise<LoginResult> {
+  async login(email: string, password: string, rememberMe = false): Promise<LoginResult> {
     const user = await this.userRepo.findByEmail(email);
     if (!user) {
       throw new AppError(ErrorCodes.UNAUTHORIZED, 'Invalid email or password', 401);
@@ -65,7 +67,7 @@ export class AuthService {
       throw new AppError(ErrorCodes.UNAUTHORIZED, 'Invalid email or password', 401);
     }
     const accessToken = this.generateAccessToken(user);
-    const refreshToken = this.generateRefreshToken(user);
+    const refreshToken = this.generateRefreshToken(user, rememberMe);
     const expiresIn = 900; // 15 min in seconds
     const { passwordHash: _, ...safeUser } = user;
     return {
@@ -73,6 +75,7 @@ export class AuthService {
       accessToken,
       refreshToken,
       expiresIn,
+      rememberMe,
     };
   }
 
@@ -88,12 +91,13 @@ export class AuthService {
     } as jwt.SignOptions);
   }
 
-  generateRefreshToken(user: User): string {
+  generateRefreshToken(user: User, rememberMe = false): string {
     const payload: TokenPayload = {
       userId: user.id,
       email: user.email,
       role: user.role,
       type: 'refresh',
+      rememberMe,
     };
     return jwt.sign(payload, config.jwt.refreshSecret, {
       expiresIn: config.jwt.refreshExpiry,
@@ -127,7 +131,8 @@ export class AuthService {
       throw new AppError(ErrorCodes.UNAUTHORIZED, 'User not found or inactive', 401);
     }
     const accessToken = this.generateAccessToken(user);
-    const newRefreshToken = this.generateRefreshToken(user);
+    const rememberMe = payload.rememberMe === true;
+    const newRefreshToken = this.generateRefreshToken(user, rememberMe);
     const expiresIn = 900;
     const { passwordHash: _, ...safeUser } = user;
     return {
@@ -135,6 +140,7 @@ export class AuthService {
       accessToken,
       refreshToken: newRefreshToken,
       expiresIn,
+      rememberMe,
     };
   }
 }

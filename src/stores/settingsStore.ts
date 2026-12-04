@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 import { Language } from "@/lib/i18n";
 import { userService, type UserProfile } from "@/services/userService";
 
@@ -39,9 +38,7 @@ function resolveThemeColor(
   return color;
 }
 
-export const useSettingsStore = create<SettingsState>()(
-  persist(
-    (set, get) => ({
+export const useSettingsStore = create<SettingsState>()((set, get) => ({
       storeName: "FootWear Pro",
       address: "123 Main Street, Chennai, TN 600001",
       mobile: "+91 98765 43210",
@@ -60,21 +57,6 @@ export const useSettingsStore = create<SettingsState>()(
 
       fetchSettings: async () => {
         try {
-          // Check if we have auth token before calling API
-          const authStore = localStorage.getItem("auth-store");
-          if (!authStore) {
-            console.warn("No auth store found, skipping settings fetch");
-            set({ isLoaded: true });
-            return;
-          }
-
-          const authData = JSON.parse(authStore);
-          if (!authData?.state?.token) {
-            console.warn("No auth token found, skipping settings fetch");
-            set({ isLoaded: true });
-            return;
-          }
-
           console.log("Fetching user profile with settings...");
           const data = await userService.getProfile();
           console.log("User profile fetched successfully");
@@ -211,7 +193,4 @@ export const useSettingsStore = create<SettingsState>()(
           console.error("Failed to save language:", error);
         }
       },
-    }),
-    { name: "settings-store" },
-  ),
-);
+}));
