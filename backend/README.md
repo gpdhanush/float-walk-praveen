@@ -69,6 +69,7 @@ npm run migrate
 ```
 
 For an existing database, run `../database/migrations/2026-12-04-add-invoice-date.sql` once to add invoice-date storage.
+Before deploying the audit-log backend, run `../database/migrations/2026-12-04-add-admin-audit-logs.sql` once on the existing database. Audit events begin after the updated backend is deployed; prior actions are not backfilled. Entries are admin-readable and retained for 30 days.
 
 ### Install & Run
 
@@ -85,6 +86,7 @@ After deploying `dist/`, run `npm run restart:litespeed` from the cPanel backend
 - Swagger: http://localhost:3001/api-docs
 - Health details (process/runtime/database): http://localhost:3001/health
 - Readiness (returns 503 if the database is unavailable): http://localhost:3001/health/ready
+- Admin audit history: `GET /api/audit-logs` (admin role required; supports `page`, `limit`, `action`, `resource`, and `search`)
 - Metrics: http://localhost:3001/metrics
 
 ## API Overview

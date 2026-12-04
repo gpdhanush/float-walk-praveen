@@ -3,11 +3,22 @@ import { config } from './config/index.js';
 import { logger } from './utils/logger.js';
 import { mkdir } from 'fs/promises';
 import { googleReviewSyncJob } from './container.js';
+import { purgeExpiredAuditLogs } from './infrastructure/db/repositories/AuditLogRepository.js';
 
 async function main() {
   await mkdir('logs', { recursive: true }).catch(() => {});
 
   const app = createApp();
+  const cleanupAuditLogs = () => {
+    void purgeExpiredAuditLogs().catch((error: unknown) => {
+      logger.error('Failed to purge expired audit logs', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    });
+  };
+  cleanupAuditLogs();
+  const auditLogCleanupInterval = setInterval(cleanupAuditLogs, 24 * 60 * 60 * 1000);
+  auditLogCleanupInterval.unref();
 
   app.listen(config.port, () => {
     logger.info(`Server listening on port ${config.port} (${config.env})`);

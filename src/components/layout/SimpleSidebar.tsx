@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { getLogoUrl } from '@/lib/utils/logoUtils';
 import {
   LayoutDashboard, Users, FileText,
-  Receipt, BarChart3, Settings, Package, ClipboardList, CalendarDays, Star, Images, ListChecks, Store
+  Receipt, BarChart3, Settings, Package, ClipboardList, CalendarDays, Star, Images, ListChecks, Store, History
 } from 'lucide-react';
 
 const adminLinks = [
@@ -18,6 +18,7 @@ const adminLinks = [
   { to: '/expenses', icon: Receipt, label: 'expenses' },
   { to: '/reports', icon: BarChart3, label: 'reports' },
   { to: '/settings', icon: Settings, label: 'settings' },
+  { to: '/audit-logs', icon: History, label: 'audit_log' },
 ];
 
 const employeeLinks = [

@@ -9,6 +9,7 @@ const translations: Record<string, Record<Language, string>> = {
   expenses: { en: 'Expenses', ta: 'செலவுகள்' },
   reports: { en: 'Reports', ta: 'அறிக்கைகள்' },
   settings: { en: 'Settings', ta: 'அமைப்புகள்' },
+  audit_log: { en: 'Audit log', ta: 'செயல் பதிவு' },
   measurements: { en: 'Measurements', ta: 'அளவீடுகள்' },
   search: { en: 'Search...', ta: 'தேடு...' },
   add: { en: 'Add', ta: 'சேர்' },

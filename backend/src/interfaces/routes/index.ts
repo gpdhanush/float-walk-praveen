@@ -16,6 +16,7 @@ import { AnalyticsController } from '../controllers/AnalyticsController.js';
 import { authService, analyticsUseCases } from '../../container.js';
 import { googleBusinessRoutes } from './googleBusiness.routes.js';
 import { testimonialRoutes } from './testimonial.routes.js';
+import { auditLogRoutes } from './auditLog.routes.js';
 
 export const routes = Router();
 
@@ -34,3 +35,4 @@ routes.use('/web-settings', webBusinessSettingsRoutes);
 routes.use('/analytics', createAnalyticsRoutes(new AnalyticsController(analyticsUseCases), authService));
 routes.use('/admin', googleBusinessRoutes);
 routes.use('/testimonials', testimonialRoutes);
+routes.use('/audit-logs', auditLogRoutes);
